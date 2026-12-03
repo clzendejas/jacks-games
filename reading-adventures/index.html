@@ -987,6 +987,8 @@ BOOKS.push(
 /* ---------- Story Time: read each word, tap it to check, and the picture appears when the page is read ---------- */
 const GLUE=[];                                   // small words ("the", "is"...) recorded so far; the rest are sounded out
 const HAVE=new Set(WORDS.flat().concat(GLUE));
+// every story word in one narrator voice (generated speech), so a sentence does not switch voices part way through
+const STORY=new Set(["a", "and", "at", "bath", "bed", "big", "box", "bug", "bus", "can", "cat", "chin", "cup", "dad", "dish", "dog", "fish", "fox", "get", "got", "had", "has", "hat", "hen", "hid", "his", "hit", "hop", "hug", "in", "is", "it", "jam", "jug", "king", "log", "mad", "mat", "mop", "moth", "mud", "nap", "net", "not", "on", "pig", "quit", "ran", "rat", "red", "ring", "run", "sad", "sat", "ship", "sing", "sit", "sun", "the", "to", "tug", "up", "van", "web", "yum", "zap", "zip"]);
 let book=null, page=0, wAt=0, pWords=[], bookBusy=false, shown=false;
 const bookRec=id=>all.books[id]||(all.books[id]={far:0,done:false});
 function showShelf(name){
@@ -1008,6 +1010,7 @@ function openBook(b){
   book=b; mode='book'; $('shelf').classList.remove('on');
   $('pals').style.display='none'; $('pals').innerHTML=''; $('slideBox').hidden=true; $('buildBox').hidden=true; $('bookBox').hidden=false;
   $('lives').hidden=true; show('hear',false);
+  b.pages.forEach(p=>p[0].split(' ').forEach(w=>{ const id=w.toLowerCase().replace(/[^a-z]/g,''); if (STORY.has(id)) load('story/'+id); }));
   const r=bookRec(b.id); showPage(r.done?0:Math.min(r.far,b.pages.length-1));
 }
 function markWord(){ [...$('line').children].forEach((c,i)=>{ c.classList.toggle('now',!shown && i===wAt); c.classList.toggle('done',shown || i<wAt); }); }
@@ -1040,6 +1043,7 @@ function speak(text){ return new Promise(res=>{
   }catch(e){ end(false); }
 }); }
 async function sayWord(id){
+  if (STORY.has(id)) return voice('story/'+id);
   if (HAVE.has(id)) return voice('words/'+id);
   const my=run; if (await speak(SAY_AS[id]||id) || my!==run) return;
   if (SIGHT.has(id)) return wait(350);                                        // no voice on this device: stay quiet rather than say it wrong

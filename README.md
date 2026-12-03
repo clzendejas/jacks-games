@@ -43,6 +43,7 @@ and run the script.
 ## Sounds and fonts
 
 The letter sounds, spoken prompts and words in Jack's Reading Adventures are a parent's own recordings,
+The words read aloud in Story Time (`reading-adventures/sounds/story/`) are generated speech, not a recording of a person.
 shared under the same MIT license as the code. The letters are set in Andika
 (SIL Open Font License), a typeface made for early readers. Jack's World
 uses three.js (MIT) for its 3D scene.
