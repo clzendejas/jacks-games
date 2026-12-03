@@ -24,7 +24,10 @@
   --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
+html{height:100%}
+/* The page is pinned to the part of the screen that is really visible. On a phone turned sideways the browser's
+   bars cover part of the 'full' height, which used to hide the bottom of the game. --app-h is kept up to date in the script. */
+body{margin:0;position:fixed;left:0;top:0;width:100%;height:100%;height:var(--app-h,100dvh)}
 body{
   background:radial-gradient(120% 80% at 50% 30%, var(--night-2), var(--night));
   color:var(--ink);font-family:var(--font);
@@ -279,7 +282,7 @@ button.slot{position:relative}
 .pop.crit{font-size:clamp(30px,6.4cqw,56px);color:var(--sun)}
 /* on a phone held upright the fight is shown sideways, so it fills the long side of the screen */
 @media (orientation:portrait) and (max-width:700px){
-  #battle.on{inset:auto;left:0;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);padding:8px 0 0}
+  #battle.on{inset:auto;left:0;top:0;width:var(--app-h,100dvh);height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);padding:8px 0 0}
   #battle #bTop{padding:0 14px 6px}
 }
 
@@ -334,7 +337,7 @@ body{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold","Nunito",system
 
 /* ---------- painted scenes with things to tap (home, campaign map) ---------- */
 .scenewrap{position:absolute;inset:0;overflow:hidden}
-.scene{position:absolute;left:50%;top:50%;width:max(100vw,133.34vh);height:max(100vh,75vw);transform:translate(-50%,-50%);background:center/100% 100% no-repeat;container-type:size}
+.scene{position:absolute;left:50%;top:50%;width:max(100vw,calc(var(--app-h,100dvh) * 1.3334));height:max(var(--app-h,100dvh),75vw);transform:translate(-50%,-50%);background:center/100% 100% no-repeat;container-type:size}
 .scene>*{position:absolute}
 .hud{position:absolute;left:0;right:0;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) 26px calc(env(safe-area-inset-left) + 12px);background:linear-gradient(rgba(8,14,34,.8),rgba(8,14,34,0))}
 #home,#camp{padding:0;overflow:hidden}
@@ -353,7 +356,7 @@ body{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold","Nunito",system
   #homeBtns .btn{font-size:26px;padding:10px}
   #home{overflow-y:auto}
   #camp .scenewrap{overflow-x:auto;overflow-y:hidden}
-  #camp .scene{left:0;top:0;transform:none;height:100%;width:calc(100vh * 1.3334);width:calc(100dvh * 1.3334)}
+  #camp .scene{left:0;top:0;transform:none;height:100%;width:calc(var(--app-h,100dvh) * 1.3334)}
 }
 /* campaign map pads */
 .pad{transform:translate(-50%,-50%);width:9.5cqw;aspect-ratio:234/149;background:url(ui/pad.webp) center/100% 100% no-repeat;display:grid;place-items:center;
@@ -395,6 +398,45 @@ body{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold","Nunito",system
 .grp b,.op,.qm{font-weight:400}
 .box .btn{white-space:nowrap;font-size:clamp(14px,3.5vw,21px);border-left-width:14px;border-right-width:14px;padding:2px}
 #campName{width:min(36vw,240px)}
+
+/* ---------- a phone held sideways: very wide and not tall ---------- */
+@media (orientation:landscape) and (max-height:480px){
+  .top .face{width:44px;height:44px}
+  #home .scene{top:auto;bottom:0;transform:translateX(-50%)}            /* show the lower part of the camp, where the things to tap are */
+  #home .top h1{font-size:22px}
+  #camp .scenewrap{overflow-y:auto}
+  #camp .scene{position:relative;left:0;top:0;transform:none;width:100%;height:75vw}   /* the whole map, scrolled up and down */
+  #rFoeRow{min-height:0;margin:2px 0}
+  .rf img{height:54px} .rf.boss img{height:76px}
+  #rVs{margin-top:2px}
+  #rBottom{position:sticky;bottom:0;margin:10px -14px 0;padding:8px 14px;background:linear-gradient(rgba(10,16,40,0),rgba(10,16,40,.95) 35%);z-index:3}
+  #rGo{padding:6px 20px;font-size:24px}
+  #squadBody{gap:10px;margin-top:6px}
+  #roster{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+  #panel{border-width:20px;padding:2px 6px}
+  #panel h2{font-size:20px;margin:0 0 2px}
+  #pLeft{flex:.5 1 0} #pLeft img{height:100px}
+  .pow b{font-size:22px}
+  #pRight{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-content:start;min-width:0;flex:2 1 0}
+  .box{min-width:0;overflow:hidden}
+  .box{margin:0;padding:5px 8px}
+  .box .val{font-size:20px} .sps{font-size:19px;letter-spacing:1px}
+  .box .btn{margin-top:3px;font-size:13px;border-width:9px 10px 12px;gap:4px}
+  .box .btn .coin{width:18px;height:18px} .box .btn img{width:14px;height:20px}
+  #pJoin{grid-column:1/3;margin:0!important;font-size:16px;border-top-width:8px;border-bottom-width:11px}
+  #pNote{grid-column:1/3;min-height:0}
+  #teamRow{margin-top:4px} .slot{width:44px;height:50px}
+  #labCard{border-width:18px;padding:0 10px 4px;gap:6px;margin-top:2px}
+  #labCard h2{font-size:14px}
+  .grp{padding:4px 8px 0}
+  .grp b,.op{font-size:30px}
+  .bots img{width:24px;height:34px}
+  .qm{height:66px;min-width:58px;font-size:38px}
+  .ans{height:56px;width:100px;font-size:32px;border-width:9px 16px 13px}
+  #brew{font-size:12px} #brew i{width:16px;height:16px} #brew img{width:18px;height:26px}
+  #rungs{margin-top:2px;font-size:10px} #rungs button{height:22px;width:28px;font-size:12px}
+  #lab .top h1{font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -1551,7 +1593,7 @@ function drawCamp(w){
     if(open){ b.onclick=()=>{ sfx.pick(); openReady(s); }; if(s===next) focus=p; } else b.disabled=true;
     map.appendChild(b);
   });
-  requestAnimationFrame(()=>{ const wrap=$('campWrap'); wrap.scrollLeft=focus[0]/100*map.clientWidth-wrap.clientWidth/2; });   // a phone held upright shows part of the map
+  requestAnimationFrame(()=>{ const wrap=$('campWrap'); wrap.scrollLeft=focus[0]/100*map.clientWidth-wrap.clientWidth/2; wrap.scrollTop=focus[1]/100*map.clientHeight-wrap.clientHeight/2; });   // a phone held upright shows part of the map
 }
 let campW=null;
 /* where the ten stage pads sit on each painted map, in hundredths of the picture */
@@ -1955,6 +1997,17 @@ function answer(n, b){
   persist();
   setTimeout(()=>{ labBusy=false; if($('lab').classList.contains('on')) newSum(); }, save.brew===0 && !q.missed?1300:900);
 }
+
+/* Keep the game exactly as tall as the visible screen, also after the phone is turned. */
+function fitScreen(){
+  const h=Math.round(window.visualViewport?visualViewport.height:innerHeight);
+  document.documentElement.style.setProperty('--app-h', h+'px');
+  if(window.scrollY || window.scrollX) window.scrollTo(0,0);
+}
+fitScreen();
+addEventListener('resize', fitScreen);
+addEventListener('orientationchange', ()=>{ fitScreen(); setTimeout(fitScreen,250); setTimeout(()=>{ fitScreen(); dispatchEvent(new Event('resize')); },700); });
+if(window.visualViewport) visualViewport.addEventListener('resize', fitScreen);
 
 drawHome();
 requestAnimationFrame(frame);
