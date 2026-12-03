@@ -177,7 +177,10 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
   #line{flex:1;max-width:520px}
 }
 #lvlName{white-space:nowrap}
-#shelf{background:radial-gradient(120% 80% at 50% 35%, var(--night-2), var(--night));z-index:25;gap:16px}
+#shelf{background:radial-gradient(120% 80% at 50% 35%, var(--night-2), var(--night));z-index:25;gap:16px;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-top:calc(env(safe-area-inset-top) + 70px);padding-bottom:40px}
+#shelf .stop{min-height:92px;flex:none}
+#bookList{max-width:900px}
+@media (min-width:900px){ #bookList{flex-direction:row;flex-wrap:wrap;justify-content:center} #bookList .stop{width:400px} }
 #shelf h2{margin:0 0 6px;font-size:24px;font-weight:900;letter-spacing:.06em;text-align:center}
 #bookList{display:flex;flex-direction:column;gap:16px;width:100%;align-items:center}
 #shelf .stop .end svg{width:40px;height:40px}
@@ -377,7 +380,8 @@ PRAISE.concat(RETRY, Object.values(SAY)).forEach(load);
 let talking=null, talkId=0, bagP=[], bagR=[];
 const praise=()=>{ if(!bagP.length) bagP=shuffle(PRAISE.slice()); return bagP.pop(); };
 const retryLine=()=>{ if(!bagR.length) bagR=shuffle(RETRY.slice()); return bagR.pop(); };
-function hush(){ talkId++; try{ if (talking){ if (talking.stop) talking.stop(); else talking.pause(); } }catch(e){} talking=null; }
+function hush(){ try{ if ('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  talkId++; try{ if (talking){ if (talking.stop) talking.stop(); else talking.pause(); } }catch(e){} talking=null; }
 // say one spoken line; a new line cuts off the last. Resolves when the line ends, or at once if it cannot play.
 function voice(id){
   hush(); const me=talkId;
@@ -908,6 +912,78 @@ const BOOKS=[
  ]}
 ];
 
+/* ---------- more pictures and four more books ---------- */
+Object.assign(A,{
+  rat(m){ const C='#c9b8a6';
+    return '<path d="M20 -8 q40 6 52 -18 q6 -14 -6 -16" fill="none" stroke="#ff9fc6" stroke-width="5" stroke-linecap="round"/><ellipse cx="0" cy="-22" rx="25" ry="22" fill="'+C+'" stroke="'+INK+'" stroke-width="2"/><ellipse cx="-9" cy="-2" rx="7" ry="4" fill="#ff9fc6" stroke="'+INK+'" stroke-width="1.5"/><ellipse cx="9" cy="-2" rx="7" ry="4" fill="#ff9fc6" stroke="'+INK+'" stroke-width="1.5"/>'+
+      '<circle cx="-18" cy="-76" r="12" fill="'+C+'" stroke="'+INK+'" stroke-width="2"/><circle cx="18" cy="-76" r="12" fill="'+C+'" stroke="'+INK+'" stroke-width="2"/><circle cx="-18" cy="-76" r="6" fill="#ff9fc6"/><circle cx="18" cy="-76" r="6" fill="#ff9fc6"/>'+
+      '<circle cx="0" cy="-56" r="21" fill="'+C+'" stroke="'+INK+'" stroke-width="2"/>'+eyes(0,-60,8,6,m)+'<circle cx="0" cy="-49" r="3.5" fill="#ff6fb5"/>'+mouth(0,-42,4,m)+'<path d="M-10 -48 h-16 M-10 -45 l-14 5 M10 -48 h16 M10 -45 l14 5" stroke="'+INK+'" stroke-width="1.3" stroke-linecap="round"/>'; },
+  hat(){ return '<path d="M-36 -4 q-2 -58 36 -58 q38 0 36 58z" fill="#e8483f" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M-36 -18 q36 10 72 0 v12 q-36 10 -72 0z" fill="#ffd23f" stroke="'+INK+'" stroke-width="1.5"/><ellipse cx="0" cy="-2" rx="58" ry="11" fill="#e8483f" stroke="'+INK+'" stroke-width="2.5"/>'; },
+  cup(){ return '<path d="M34 -44 q30 0 26 22 q-4 18 -30 14" fill="none" stroke="#2f9bff" stroke-width="9" stroke-linecap="round"/><path d="M-38 -60 h76 q2 60 -38 60 q-40 0 -38 -60z" fill="#6fc3ff" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M-30 -40 q30 12 60 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'; },
+  bed(){ return '<rect x="-74" y="-52" width="12" height="52" rx="4" fill="#8a5a2b" stroke="'+INK+'" stroke-width="2"/><rect x="62" y="-34" width="12" height="34" rx="4" fill="#8a5a2b" stroke="'+INK+'" stroke-width="2"/><rect x="-66" y="-28" width="134" height="20" rx="6" fill="#f6f1e4" stroke="'+INK+'" stroke-width="2"/><rect x="-60" y="-42" width="40" height="18" rx="9" fill="#fff" stroke="'+INK+'" stroke-width="2"/>'; },
+  quilt(){ return '<path d="M-22 -40 q44 -12 90 0 v32 h-90z" fill="#17d1c0" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/><path d="M0 -42 v34 M24 -44 v36 M48 -42 v34" stroke="#0c8f84" stroke-width="3"/>'; },
+  van(open){ return '<path d="M-110 -100 h150 q30 0 44 34 l22 12 q6 4 6 14 v24 h-222z" fill="#17d1c0" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M44 -90 q18 2 28 26 h-28z" fill="#bfe6ff" stroke="'+INK+'" stroke-width="2"/><rect x="-110" y="-46" width="222" height="10" fill="#ffd23f"/>'+
+      (open?'<rect x="-100" y="-90" width="120" height="62" rx="8" fill="#0d4f49" stroke="'+INK+'" stroke-width="2"/>':'<rect x="-100" y="-90" width="120" height="62" rx="8" fill="#12b3a5" stroke="'+INK+'" stroke-width="2"/><path d="M-40 -90 v62" stroke="'+INK+'" stroke-width="2"/>')+
+      [-62,64].map(x=>'<circle cx="'+x+'" cy="-14" r="21" fill="'+INK+'"/><circle cx="'+x+'" cy="-14" r="8" fill="#c9d3dc"/>').join(''); },
+  jug(){ return '<path d="M22 -50 q26 0 22 22 q-4 14 -22 12" fill="none" stroke="#bfe6ff" stroke-width="7" stroke-linecap="round"/><path d="M-24 -62 h48 l4 14 v38 q0 10 -10 10 h-36 q-10 0 -10 -10 v-38z" fill="#c2337a" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/><rect x="-28" y="-70" width="56" height="12" rx="5" fill="#ffd23f" stroke="'+INK+'" stroke-width="2"/><rect x="-18" y="-40" width="36" height="20" rx="4" fill="#fff" stroke="'+INK+'" stroke-width="1.5"/><text x="0" y="-25" text-anchor="middle" font-size="14" font-weight="900" fill="#c2337a" font-family="system-ui,sans-serif">jam</text>'; },
+  splat(){ return '<path d="M-30 0 q-16 -14 4 -18 q-4 -18 16 -10 q10 -16 22 0 q22 -4 14 14 q14 12 -8 16 q-10 14 -24 2 q-16 10 -24 -4z" fill="#c2337a" stroke="'+INK+'" stroke-width="1.5"/>'; },
+  mop(){ return '<path d="M0 0 l26 -120" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><path d="M-22 0 q4 -22 22 -22 q18 0 22 22 q-6 8 -10 0 q-4 8 -12 0 q-4 8 -12 0 q-4 8 -10 0z" fill="#f6f1e4" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'; },
+  log(){ return '<rect x="-90" y="-44" width="170" height="44" rx="20" fill="#b0672e" stroke="'+INK+'" stroke-width="2.5"/><path d="M-60 -30 h40 M-10 -14 h50 M10 -32 h30" stroke="#8a4a1c" stroke-width="3" stroke-linecap="round"/><ellipse cx="78" cy="-22" rx="14" ry="22" fill="#e0b47a" stroke="'+INK+'" stroke-width="2.5"/><ellipse cx="78" cy="-22" rx="6" ry="10" fill="none" stroke="#b0672e" stroke-width="2"/>'; },
+  web(){ let o='<g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round">'; const n=10;
+    for (let i=0;i<n;i++){ const a=i*2*Math.PI/n; o+='<path d="M0 0 L'+(Math.cos(a)*84).toFixed(1)+' '+(Math.sin(a)*84).toFixed(1)+'"/>'; }
+    [26,48,70].forEach(r=>{ o+='<path d="M'+Array.from({length:n+1},(_,i)=>{ const a=i*2*Math.PI/n; return (Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1); }).join(' L')+'"/>'; });
+    return o+'</g>'; },
+  bath(){ return '<path d="M-96 0 l-8 14 M96 0 l8 14" stroke="#ffd23f" stroke-width="9" stroke-linecap="round"/><path d="M-120 -78 h240 q0 78 -40 78 h-160 q-40 0 -40 -78z" fill="#fff" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/><rect x="-128" y="-88" width="256" height="16" rx="8" fill="#fff" stroke="'+INK+'" stroke-width="2.5"/>'+
+      [[-90,-96,13],[-66,-104,9],[-40,-94,12],[60,-98,13],[84,-106,8],[100,-94,11]].map(b=>'<circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+b[2]+'" fill="#e9f6ff" stroke="#6fc3ff" stroke-width="2"/>').join(''); },
+  moth(m){ return '<path d="M-4 -8 q-44 -34 -50 2 q-2 26 50 14z M4 -8 q44 -34 50 2 q2 26 -50 14z" fill="#f4dcbc" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/><circle cx="-32" cy="-4" r="7" fill="#d9a066"/><circle cx="32" cy="-4" r="7" fill="#d9a066"/><path d="M-4 -22 q-6 -14 -16 -14 M4 -22 q6 -14 16 -14" fill="none" stroke="'+INK+'" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="12" ry="24" fill="#8a5a2b" stroke="'+INK+'" stroke-width="2"/>'+eyes(0,-10,5,4.5,m)+mouth(0,2,3,m); },
+  net(){ return '<path d="M0 0 L40 -100" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><path d="M12 -112 q4 62 56 40 q14 -30 -4 -52z" fill="rgba(255,255,255,.55)" stroke="'+INK+'" stroke-width="1.5"/><path d="M22 -108 q10 40 40 34 M34 -112 q8 30 32 26 M14 -92 q30 -4 54 -16 M18 -76 q26 -2 48 -14" fill="none" stroke="'+INK+'" stroke-width="1.2"/><ellipse cx="40" cy="-118" rx="30" ry="9" fill="none" stroke="#8a5a2b" stroke-width="6" transform="rotate(-8 40 -118)"/>'; },
+  kid(m,arms){ return at(0,0,.74,A.person(m,'dad',arms).replace(/#2f9bff/g,'#ff9a1f').replace('#6b4226','#3b2b1a')); }
+});
+BACK.night='<rect width="400" height="300" fill="#2a3f6b"/><circle cx="330" cy="60" r="26" fill="#fff5b8"/><circle cx="80" cy="50" r="3" fill="#fff"/><circle cx="150" cy="90" r="2.5" fill="#fff"/><circle cx="230" cy="40" r="3" fill="#fff"/><path d="M0 225 q200 -40 400 0 v75 h-400z" fill="#4f8a4a"/>';
+BACK.wash='<rect width="400" height="300" fill="#d6f0ff"/><g fill="#bfe1f5">'+Array.from({length:5},(_,r)=>Array.from({length:8},(_,c)=>'<rect x="'+(c*50+2)+'" y="'+(r*42+2)+'" width="46" height="38" rx="4"/>').join('')).join('')+'</g><rect y="215" width="400" height="85" fill="#8fd0c9"/><path d="M0 215 h400" stroke="#5ab0a8" stroke-width="6"/>';
+BOOKS.push(
+ {id:'hat', title:'THE RAT AND THE HAT', color:'#ffb84d', star:'r', pages:[
+  ['A rat had a red hat.',                 ()=>scene('room',at(150,250,1.25,A.rat('happy')),at(270,250,1.1,A.hat()))],
+  ['The hat is big. The rat is not big.',  ()=>scene('room',at(210,252,1.9,A.hat()),at(80,252,.7,A.rat('wow')))],
+  ['The rat hid in the hat.',              ()=>scene('room',at(250,250,1.1,A.rat('happy')),at(200,252,1.9,A.hat()))],
+  ['A cat sat on the hat!',                ()=>scene('room',at(320,250,.9,A.rat('wow')),'<g transform="translate(180 252) scale(1.9 .8)">'+A.hat()+'</g>',at(180,212,1.15,A.cat('happy')))],
+  ['The rat got up and ran.',              ()=>scene('room',at(70,250,.9,A.cat('wow')),at(290,250,1.15,A.rat('wow')),at(200,244,1.2,A.dust()),at(150,236,.9,A.dust()))],
+  ['The rat hid in a cup.',                ()=>scene('room',at(200,206,1,A.rat('happy')),at(200,256,1.9,A.cup()))],
+  ['The cat can not get the rat.',         ()=>scene('room',at(110,252,1.1,A.cat('sad')),at(290,226,.6,A.rat('happy')),at(290,256,1.15,A.cup()),'<text x="150" y="110" font-size="56" font-weight="900" fill="#fff" stroke="'+INK+'" stroke-width="2" font-family="system-ui,sans-serif">?</text>')],
+  ['The rat had a nap in his bed.',        ()=>scene('night',at(200,256,2,A.bed()),at(132,226,1.15,A.rat('sleep')),at(200,256,2,A.quilt()),at(96,150,.7,A.hat()),zzz(190,150))]
+ ]},
+ {id:'jam', title:'JAM IN THE VAN', color:'#ff7a59', star:'j', pages:[
+  ['Dad has a big van.',                   ()=>scene('field',at(230,268,1.2,A.van()),at(70,270,.9,A.person('happy','dad','hold')))],
+  ['Dad has jam in a jug.',                ()=>scene('field',at(290,264,.8,A.van()),at(120,272,1.15,A.person('happy','dad','hold')),at(196,188,1,A.jug()))],
+  ['The jug is in the van.',               ()=>scene('field',at(200,268,1.35,A.van(1)),at(130,226,.85,A.jug()))],
+  ['A fox got in the van!',                ()=>scene('field',at(200,268,1.35,A.van(1)),at(90,226,.7,A.jug()),at(160,228,.7,A.fox('happy')))],
+  ['The fox had the jam. Yum, yum!',       ()=>scene('field',at(310,262,.6,A.van(1)),at(150,270,1.2,A.fox('happy')),at(150,196,.5,A.splat()),at(60,270,.9,A.jug()),at(236,268,.7,A.splat()),love(230,110,1.3))],
+  ['Dad is mad at the fox.',               ()=>scene('field',at(110,272,1.15,A.person('mad','dad')),puff(160,90),at(290,270,1,A.fox('sad')),at(290,208,.45,A.splat()))],
+  ['The fox is sad. Jam is on the fox.',   ()=>scene('field',at(200,272,1.5,A.fox('sad')),at(200,180,.7,A.splat()),at(160,236,.5,A.splat()),at(250,250,.45,A.splat()))],
+  ['Dad and the fox mop up the jam.',      ()=>scene('field',at(100,272,1.05,A.person('happy','dad','hold')),at(176,272,1,A.mop()),at(300,270,1,A.fox('happy')),at(246,272,.8,A.mop(),1),at(210,274,.7,A.splat()),love(200,110,1.2))]
+ ]},
+ {id:'web', title:'THE BUG IN THE WEB', color:'#7fd45a', star:'w', pages:[
+  ['A bug sat on a log.',                  ()=>scene('hill',at(200,262,1.4,A.log()),at(190,204,1,A.bug('happy')))],
+  ['The bug can hop. Hop, hop, hop!',      ()=>scene('hill',at(110,262,.9,A.log()),'<path d="M130 200 q40 -90 80 -20 q30 -70 70 -10" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/>',at(300,170,.9,A.bug('happy')))],
+  ['The bug hit a web.',                   ()=>scene('hill',at(230,140,1.3,A.web()),at(230,170,.8,A.bug('wow')),puff(300,90))],
+  ['The bug is in the web. It can not run.',()=>scene('hill',at(200,140,1.5,A.web()),at(200,176,.95,A.bug('sad')))],
+  ['A hen ran to the web.',                ()=>scene('hill',at(290,130,1.1,A.web()),at(290,160,.7,A.bug('sad')),at(110,262,1.15,A.hen('wow')),at(40,250,1,A.dust()))],
+  ['The hen can tug. Tug, hen, tug!',      ()=>scene('hill',at(290,130,1.1,A.web()),at(270,170,.7,A.bug('wow')),'<path d="M170 180 L240 160" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>',at(120,262,1.15,A.hen('mad')),at(50,250,1,A.dust()))],
+  ['Zip! The bug is not in the web.',      ()=>scene('hill',at(310,120,1,A.web()),at(150,262,1.05,A.bug('happy')),at(60,262,.9,A.hen('happy')),at(230,250,1,A.dust()))],
+  ['The bug and the hen sit in the sun.',  ()=>scene('hill',at(330,62,1,A.sun()),at(200,262,1.3,A.log()),at(140,208,.85,A.bug('happy')),at(250,208,.85,A.hen('happy')),love(196,110,1.3))]
+ ]},
+ {id:'moth', title:'THE MOTH AND THE KING', color:'#8fb3ff', star:'m', pages:[
+  ['The king is in the bath.',             ()=>scene('wash',at(200,240,1.15,A.person('happy','king')),at(200,262,1.35,A.bath()))],
+  ['A moth sat on his chin!',              ()=>scene('wash',at(200,240,1.15,A.person('wow','king')),at(200,262,1.35,A.bath()),at(200,134,.5,A.moth('happy')))],
+  ['The king is mad at the moth.',         ()=>scene('wash',at(170,240,1.15,A.person('mad','king')),at(170,262,1.35,A.bath()),at(330,90,.9,A.moth('happy')),puff(240,60))],
+  ['The moth sat on his ring.',            ()=>scene('wash',at(200,180,2.4,A.ring()),at(200,96,1.2,A.moth('happy')))],
+  ['The king got a net. Zip, zap!',        ()=>scene('wash',at(150,240,1.15,A.person('mad','king','up')),at(150,262,1.35,A.bath()),at(92,120,.8,A.net(),1),at(320,80,.8,A.moth('wow')),at(270,110,.8,A.dust()))],
+  ['The moth is not in the net.',          ()=>scene('wash',at(140,262,1.5,A.net()),at(310,110,1,A.moth('happy')),'<text x="150" y="70" font-size="52" font-weight="900" fill="#fff" stroke="'+INK+'" stroke-width="2" font-family="system-ui,sans-serif">?</text>')],
+  ['The moth can sing! The king is not mad.', ()=>scene('wash',at(150,240,1.15,A.person('happy','king')),at(150,262,1.35,A.bath()),at(320,110,.9,A.moth('wow')),note(280,60),note(350,170),note(250,120))],
+  ['The king and the moth sing in the bath.', ()=>scene('wash',at(200,240,1.15,A.person('wow','king')),at(200,262,1.35,A.bath()),at(290,150,.7,A.moth('wow')),note(110,70),note(330,70),note(70,130),note(250,40))]
+ ]}
+);
+
 /* ---------- Story Time: read each word, tap it to check, and the picture appears when the page is read ---------- */
 const GLUE=[];                                   // small words ("the", "is"...) recorded so far; the rest are sounded out
 const HAVE=new Set(WORDS.flat().concat(GLUE));
@@ -948,9 +1024,26 @@ function showPage(n){
   let fs=parseFloat(getComputedStyle(line).fontSize); while (!room() && fs>24){ fs-=2; line.style.fontSize=fs+'px'; }
   markWord();
 }
-function sayWord(id){
+/* words with no recording are spoken by the device's own voice, so "the" sounds like "the" */
+const SIGHT=new Set(['the','a','is','to','his','has','of','no','go','i']), SAY_AS={a:'uh'};
+let ttsVoice=null;
+function pickVoice(){ try{ const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));
+  ttsVoice=v.find(x=>/samantha/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang)&&x.localService)||v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null; }catch(e){} }
+if ('speechSynthesis' in window){ pickVoice(); try{ speechSynthesis.addEventListener('voiceschanged',pickVoice); }catch(e){} }
+function speak(text){ return new Promise(res=>{
+  let done=false; const end=ok=>{ if(!done){ done=true; res(ok); } };
+  try{
+    if (!('speechSynthesis' in window)) return end(false);
+    const u=new SpeechSynthesisUtterance(text); if (ttsVoice){ u.voice=ttsVoice; u.lang=ttsVoice.lang; } else u.lang='en-US';
+    u.rate=.8; u.onend=()=>end(true); u.onerror=()=>end(false);
+    speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(()=>end(true),2600);
+  }catch(e){ end(false); }
+}); }
+async function sayWord(id){
   if (HAVE.has(id)) return voice('words/'+id);
-  const t=letters(id); t.forEach((x,k)=>setTimeout(()=>say(x),k*260));       // not recorded yet: its sounds, one after another
+  const my=run; if (await speak(SAY_AS[id]||id) || my!==run) return;
+  if (SIGHT.has(id)) return wait(350);                                        // no voice on this device: stay quiet rather than say it wrong
+  const t=letters(id); t.forEach((x,k)=>setTimeout(()=>{ if(my===run) say(x); },k*260));
   return wait(t.length*260+350);
 }
 async function tapWord(i,el){
