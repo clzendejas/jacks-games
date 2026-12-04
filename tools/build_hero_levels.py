@@ -31,6 +31,10 @@ WORLDS = [
     dict(theme="meadow", mons=["slime", "goblin", "mushroom"], boss="ogre"),
     dict(theme="cave", mons=["bat", "skeleton", "imp"], boss="dragon"),
     dict(theme="ice", mons=["slime", "skeleton", "goblin", "bat", "imp", "mushroom"], boss="yeti"),
+    # The two later worlds borrow an earlier world's terrain pieces for their layout guides; each level is
+    # painted as its own scene, and "look" says what that painting shows.
+    dict(theme="meadow", look="autumn", mons=["scarecrow", "goblin", "mushroom", "bat"], boss="treant"),
+    dict(theme="ice", look="sky", mons=["cloud-puff", "imp", "bat", "skeleton"], boss="storm-king"),
 ]
 LEVELS_PER_WORLD = 10
 MAX_W, MAX_H, MAX_HEIGHT = 12, 9, 3
@@ -60,7 +64,7 @@ def plan(idx):
         door=idx >= 8 and i % 2 == 0,
         chest=idx >= 2 and i % 2 == 1,
         decor=0 if idx < 2 else 1 + w,
-        start={0: (2, 4), 1: (5, 9), 2: (10, 20)}[w],
+        start={0: (2, 4), 1: (5, 9), 2: (10, 20), 3: (10, 20), 4: (12, 24)}[w],
     )
 
 
@@ -387,7 +391,7 @@ def attempt(idx, rng):
         e["x"] -= mx
         e["y"] -= my
     return dict(
-        w=max(c[0] for c in cells) - mx + 1, h=max(c[1] for c in cells) - my + 1, theme=world["theme"],
+        w=max(c[0] for c in cells) - mx + 1, h=max(c[1] for c in cells) - my + 1, theme=world["theme"], **({"look": world["look"]} if "look" in world else {}),
         hero=dict(x=start[0] - mx, y=start[1] - my, p=start_power),
         cells=sorted([c[0] - mx, c[1] - my, cell[0], cell[1]] for c, cell in cells.items()),
         walls=sorted([c[0] - mx, c[1] - my] for c in decor), ents=ents)
@@ -408,9 +412,12 @@ def build(count):
 
 
 def main():
-    levels = build(len(WORLDS) * LEVELS_PER_WORLD)
-    blob = json.dumps(levels, separators=(",", ":"))
     page = PAGE.read_text()
+    # A level that already has its painting is never rebuilt: the painting only fits the layout it was made for.
+    old = json.loads(re.search(r"/\*LEVELS\*/(.*?)/\*END\*/", page, flags=re.S).group(1))
+    levels = build(len(WORLDS) * LEVELS_PER_WORLD)
+    levels = [o if "scene" in o else n for o, n in zip(old, levels)] + levels[len(old):]
+    blob = json.dumps(levels, separators=(",", ":"))
     page, n = re.subn(r"/\*LEVELS\*/.*?/\*END\*/", lambda m: "/*LEVELS*/" + blob + "/*END*/", page, flags=re.S)
     if n != 1:
         sys.exit("LEVELS marker not found in hero-squad/index.html")

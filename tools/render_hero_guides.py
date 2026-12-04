@@ -6,8 +6,7 @@ tools/hero_scene_guides.json records how each one was framed so that
 tools/fit_hero_scenes.py can line the painting up with the level.
 
 Needs Playwright and Chrome. Run:  python3 tools/render_hero_guides.py <output folder>
-Before rendering, take the "scene" and "spots" entries out of the levels (or
-rebuild them with build_hero_levels.py) so the guides show the pieced-together map.
+Only levels that have no painting yet are rendered; the others keep their recorded framing.
 """
 import asyncio, json, sys
 from pathlib import Path
@@ -20,11 +19,13 @@ W,H=1600,1200
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(channel='chrome')
-        OUT.mkdir(parents=True, exist_ok=True); frames={}
+        OUT.mkdir(parents=True, exist_ok=True)
+        store=ROOT/'tools'/'hero_scene_guides.json'; frames=json.loads(store.read_text()) if store.exists() else {}
         pg=await b.new_page(viewport={'width':W,'height':H+70}, device_scale_factor=1)
         await pg.goto(URL); await pg.wait_for_timeout(800)
         n=await pg.evaluate('LEVELS.length')
         for LV in range(n):
+            if await pg.evaluate('!!LEVELS[%d].scene' % LV): continue
             info=await pg.evaluate('''(i)=>{
               startLevel(i);
               G.ents.forEach(e=>e.alive=false); G.introUntil=0;
@@ -40,6 +41,6 @@ async def main():
             Image.open(OUT/f'block{LV+1}.png').convert('RGB').save(OUT/f'level-{LV+1:02d}.jpg', quality=90)
             (OUT/f'block{LV+1}.png').unlink()
             frames[str(LV+1)]=info
-        (ROOT/'tools'/'hero_scene_guides.json').write_text(json.dumps(frames, separators=(',',':')))
+        store.write_text(json.dumps(frames, separators=(',',':')))
         await b.close()
 asyncio.run(main())

@@ -49,7 +49,7 @@ def fit(level, info, im):
     th, eh = ts * SQUASH, ts * RISE
     cx, cy = info["x0"] * ts, info["y0"] * ts
     cells = {(x, y): (h, t) for x, y, h, t in level["cells"]}
-    m = ground_mask(im, level["theme"])
+    m = ground_mask(im, level["theme"])          # the later worlds are painted over an earlier world's kind of ground
     ii = np.pad(m.astype(np.float64).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
 
     def frac(x0, y0, x1, y1):
