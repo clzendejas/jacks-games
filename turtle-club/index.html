@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Turtle Club</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turtle Club">
+<meta name="theme-color" content="#7fc8f8">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* Plan: the painting fills the screen; every control floats on it as frosted glass. Icons + words, never colour alone. */
+:root{--ink:#12303f;--cream:#fff8e7;--glass:rgba(13,42,56,.52);--edge:rgba(255,255,255,.28);--food:#ffad42;--health:#62b9ff;--happy:#ee9af7;--safe:#63e3d2;--warm:#ff8552;--u:clamp(10px,1.55vmin,16px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#12303f;color:#fff;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.g{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid var(--edge);box-shadow:0 6px 22px rgba(6,24,34,.28),inset 0 1px 0 rgba(255,255,255,.22)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#back{position:fixed;inset:-40px;background-size:cover;background-position:30% 100%;filter:blur(26px) brightness(.72) saturate(1.2)}
+#stage{position:fixed;overflow:hidden}
+#stage .bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a1650,#1a2a6b);mix-blend-mode:multiply;opacity:0;transition:opacity 1.1s;pointer-events:none}
+body.night #stage::after{opacity:.62}
+.sp{position:absolute;transform:translate(-50%,-100%) scaleX(var(--f,1));pointer-events:none;filter:drop-shadow(0 .35vmin .3vmin rgba(40,30,10,.28))}
+.sp.bob{animation:bob 3s ease-in-out infinite}
+.sp.bob2{animation:bob 3.6s ease-in-out infinite .6s}
+@keyframes bob{50%{transform:translate(-50%,calc(-100% - 3%)) scaleX(var(--f,1))}}
+.steam{position:absolute;font-size:calc(var(--u)*1.6);transform:translate(-50%,-100%)}
+body.port #stage{-webkit-mask-image:linear-gradient(#000 calc(100% - 46px),transparent);mask-image:linear-gradient(#000 calc(100% - 46px),transparent)}
+</style>
+<div id="back"></div>
+<div id="stage"></div>
+
+<style>
+#brand,#goal{position:fixed;top:calc(var(--u)*.9 + env(safe-area-inset-top,0px));border-radius:999px;padding:calc(var(--u)*.35) calc(var(--u)*1.1);font-weight:800;font-size:calc(var(--u)*1.25);line-height:1.2;display:flex;align-items:center;gap:calc(var(--u)*.6);z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#brand{left:calc(var(--u)*.9)}
+#brand small{display:block;font-size:.55em;letter-spacing:.14em;opacity:.8;font-weight:700}
+#brand .day{background:rgba(255,255,255,.2);border-radius:999px;padding:0 calc(var(--u)*.7)}
+#goal{right:calc(var(--u)*.9)}
+#goal .h{filter:grayscale(1) brightness(1.6);opacity:.45;font-size:1.15em}
+#goal .h.on{filter:none;opacity:1}
+#goal .t{font-size:.78em;font-weight:700}
+</style>
+<div id="brand" class="g"></div>
+<div id="goal" class="g"></div>
+
+<style>
+#dock{position:fixed;z-index:2;display:flex;flex-direction:column;gap:calc(var(--u)*.7)}
+#meters{display:grid;gap:calc(var(--u)*.45)}
+.m{border-radius:calc(var(--u)*.9);padding:calc(var(--u)*.3) calc(var(--u)*.7) calc(var(--u)*.5);min-width:0}
+.m .lab{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-size:calc(var(--u)*1.02);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.m .bar{height:calc(var(--u)*.62);background:rgba(255,255,255,.22);border-radius:99px;position:relative}
+.m .fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.3,1.4,.5,1);box-shadow:0 0 10px currentColor}
+.m .star{position:absolute;left:60%;top:-3px;bottom:-3px;width:2px;background:#fff;border-radius:2px;opacity:.9}
+.m.low{animation:alarm .7s ease-in-out infinite alternate}
+@keyframes alarm{to{box-shadow:0 0 0 3px #fff,0 0 22px #fff}}
+#acts{display:grid;gap:calc(var(--u)*.6)}
+.a{background:linear-gradient(rgba(255,252,242,.94),rgba(255,244,214,.9));color:var(--ink);border-radius:calc(var(--u)*1.3);padding:calc(var(--u)*.4) 4px calc(var(--u)*.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 5px 0 rgba(8,34,46,.45),0 10px 22px rgba(6,24,34,.3),inset 0 2px 0 #fff;transition:transform .12s,box-shadow .12s;min-width:0}
+.a:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(8,34,46,.45),inset 0 2px 0 #fff}
+.a[disabled]{opacity:.5;filter:saturate(.5)}
+.a .e{font-size:calc(var(--u)*2.5);line-height:1.15;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.a .n{font-weight:800;font-size:calc(var(--u)*1.12);line-height:1.05;text-align:center}
+.a .fx{font-size:calc(var(--u)*.86);font-weight:700;opacity:.8;line-height:1.3;white-space:nowrap}
+#foot{display:flex;align-items:center;gap:calc(var(--u)*.5);border-radius:calc(var(--u)*1.3);padding:calc(var(--u)*.4) calc(var(--u)*.5) calc(var(--u)*.4) calc(var(--u)*.9);font-weight:700;font-size:calc(var(--u)*1.05)}
+#foot .dot{font-size:calc(var(--u)*1.6);transition:.3s}
+#foot .dot.used{filter:grayscale(1);opacity:.3;transform:scale(.8)}
+.sleep{margin-left:auto;background:linear-gradient(#2b3f8f,#17245c);color:#fff;border-radius:calc(var(--u)*1.1);padding:calc(var(--u)*.5) calc(var(--u)*1.2);font-weight:800;font-size:calc(var(--u)*1.2);box-shadow:0 4px 0 #0c1438,inset 0 1px 0 rgba(255,255,255,.3);white-space:nowrap}
+.sleep.go{animation:pulse .9s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.06);box-shadow:0 4px 0 #0c1438,0 0 0 4px rgba(255,255,255,.55),0 0 26px #ffe9a3}}
+/* landscape: controls float on the right, over the pond */
+body.land #dock{right:calc(var(--u)*.9 + env(safe-area-inset-right,0px));top:calc(var(--u)*5 + env(safe-area-inset-top,0px));bottom:calc(var(--u)*.9 + env(safe-area-inset-bottom,0px));width:clamp(210px,29vw,360px);justify-content:center}
+body.land #meters{grid-template-columns:1fr 1fr}
+body.land #acts{grid-template-columns:1fr 1fr}
+body.land .a{min-height:min(15vh,calc(var(--u)*7.4))}
+/* portrait: a glass sheet rises from the bottom */
+body.port #dock{left:0;right:0;bottom:0;padding:calc(var(--u)*1) calc(var(--u)*.9) calc(var(--u)*1.1 + env(safe-area-inset-bottom,0px));justify-content:center}
+body.port #meters{grid-template-columns:repeat(var(--mc,4),1fr)}
+body.port #acts{grid-template-columns:repeat(3,1fr)}
+body.port .a{min-height:calc(var(--u)*6.6);max-height:calc(var(--u)*11)}
+body.port #acts{flex:1;grid-auto-rows:1fr;max-height:calc(var(--u)*23)}
+body.port #dock{background:linear-gradient(transparent,rgba(9,32,44,.55) 30%)}
+.float{position:fixed;z-index:3;transform:translateX(-50%);border-radius:999px;padding:calc(var(--u)*.4) calc(var(--u)*1.2);font-weight:800;font-size:calc(var(--u)*1.35);animation:up 1.8s ease-out forwards;pointer-events:none;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+@keyframes up{0%{opacity:0;margin-top:14px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-34px}}
+</style>
+<div id="dock">
+  <div id="meters"></div>
+  <div id="acts"></div>
+  <div id="foot" class="g"></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,26,38,.5);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:calc(var(--u)*1.2);z-index:5}
+.ov.show{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.card{background:var(--cream);color:var(--ink);border-radius:calc(var(--u)*2);width:min(100%,30rem);max-height:96%;overflow:hidden auto;text-align:center;box-shadow:0 24px 60px rgba(4,18,28,.55),0 0 0 1px rgba(255,255,255,.5);position:relative;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.86) translateY(20px);opacity:0}}
+.card .pic{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.card .pic.cut{width:42%;aspect-ratio:auto;object-fit:contain;margin:calc(var(--u)*1.4) auto 0}
+.card .txt{padding:calc(var(--u)*1) calc(var(--u)*1.3) calc(var(--u)*1.3)}
+.card .big{font-size:calc(var(--u)*4.4);line-height:1.1}
+.card h2{margin:0 0 4px;font-size:calc(var(--u)*1.9);line-height:1.1}
+.card p{margin:4px 0;font-size:calc(var(--u)*1.3);font-weight:500;line-height:1.25}
+.card.wide{width:min(100%,54rem);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:stretch;text-align:left}
+.card.wide .pic{height:100%;aspect-ratio:auto;min-height:100%}
+.card.wide .txt{display:flex;flex-direction:column;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:inherit;margin:8px 0}
+.card:not(.wide) .chips{justify-content:center}
+.chip{background:#fff;border-radius:999px;padding:2px 12px;font-weight:700;font-size:calc(var(--u)*1.1);box-shadow:0 2px 0 rgba(18,48,63,.14)}
+.choices{display:flex;flex-direction:column;gap:calc(var(--u)*.7);margin-top:calc(var(--u)*.8)}
+.c{background:#fff;color:var(--ink);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.6) calc(var(--u)*.9);box-shadow:0 4px 0 rgba(18,48,63,.16);display:flex;align-items:center;gap:calc(var(--u)*.8);text-align:left;transition:transform .12s}
+.c:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(18,48,63,.16)}
+.c .e{font-size:calc(var(--u)*2.3)}
+.c b{display:block;font-size:calc(var(--u)*1.35);line-height:1.1}
+.c span{font-size:calc(var(--u)*.95);font-weight:700;opacity:.75}
+.c.ok{justify-content:center;background:linear-gradient(#2b3f8f,#17245c);color:#fff;font-weight:800;font-size:calc(var(--u)*1.5);box-shadow:0 4px 0 #0c1438}
+.say{position:absolute;right:calc(var(--u)*.7);top:calc(var(--u)*.7);background:rgba(255,255,255,.92);border-radius:50%;width:calc(var(--u)*3);height:calc(var(--u)*3);font-size:calc(var(--u)*1.4);box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:1}
+.stars{font-size:calc(var(--u)*2.6);letter-spacing:4px}
+.conf{position:fixed;top:-40px;font-size:28px;animation:fall linear forwards;z-index:6;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+<div class="ov" id="ov"><div class="card" id="card"></div></div>
+
+<script id="logic">
+/* ---------- Turtle Club rules (no DOM in this block, so it can be tested on its own) ---------- */
+const TC = (() => {
+  const clamp = v => Math.max(0, Math.min(10, v));
+  const NAMES = { food:['🥬','Tummy'], health:['💧','Health'], happy:['🎈','Happy'], safe:['🛡️','Safe'], warm:['🔥','Warm'] };
+  const HOMES = ['No home yet','Log hide','Log hide + fence','Rock cave + fence','Rock cave + strong fence'];
+  const STAR = 6, HEARTS = 5, NEST = 2, EGGS = 4, HATCH = 5;
+
+  function newGame(){
+    return { v:1, day:1, phase:'care', m:{food:6,health:6,happy:6,safe:5}, warm:0, hearts:0, home:0, nest:0,
+             eggs:0, hatch:0, babies:0, acts:3, maxActs:3, treats:0, sweet:false, last:null };
+  }
+  // change meters; returns chips like "🥬 Tummy +3"
+  function apply(s, d){
+    const out = [];
+    for (const k in d){
+      if (!d[k]) continue;
+      if (k === 'warm') s.warm = clamp(s.warm + d[k]); else s.m[k] = clamp(s.m[k] + d[k]);
+      out.push(NAMES[k][0] + ' ' + NAMES[k][1] + ' ' + (d[k] > 0 ? '+' : '−') + Math.abs(d[k]));
+    }
+    return out;
+  }
+  const fxHint = d => Object.keys(d).map(k => NAMES[k][0] + (d[k] > 0 ? '▲' : '▼')).join(' ');
+
+  const ACTIONS = [
+    { id:'greens', e:'🥬', n:'Leafy greens', fx:{food:3, health:1} },
+    { id:'berry',  e:'🍬', n:'Candy', fx:{food:1, happy:3, health:-1} },
+    { id:'clean',  e:'🫧', n:'Clean pond',   fx:{health:3, happy:1} },
+    { id:'meadow', e:'🌼', n:'Meadow trip',  fx:{happy:4, safe:-2, food:-1} },
+    { id:'build',  e:'🔨', n:'Build home',   fx:{safe:3} },
+    { id:'nest',   e:'🏖️', n:'Dig nest',     fx:{} },
+  ];
+  function actionsFor(s){
+    return ACTIONS.map(a => {
+      const b = Object.assign({}, a, { locked:false });
+      if (a.id === 'build' && s.home >= 4) { b.n = 'Guard home'; b.e = '🛡️'; }
+      if (a.id === 'nest'){
+        if (s.phase === 'eggs') { b.n = 'Warm eggs'; b.e = '🔥'; b.fx = {warm:4}; }
+        else if (s.nest >= NEST) { b.n = 'Nest ready'; b.e = '✅'; b.locked = true; b.note = 'Fill the hearts!'; }
+        else if (s.hearts < 3) { b.locked = true; b.note = 'Needs 3 hearts'; }
+        else b.note = 'Step ' + (s.nest + 1) + ' of ' + NEST;
+      }
+      return b;
+    });
+  }
+  function act(s, id){
+    const a = actionsFor(s).find(x => x.id === id);
+    if (!a || a.locked || s.acts <= 0) return null;
+    s.acts--;
+    const chips = apply(s, a.fx);
+    if (id === 'berry') s.treats++;
+    if (id === 'build' && s.home < 4) { s.home++; chips.push('🏠 ' + HOMES[s.home]); }
+    if (id === 'nest' && s.phase === 'care') { s.nest++; chips.push(s.nest >= NEST ? '🏖️ Nest is ready!' : '🏖️ Digging…'); }
+    return chips;
+  }
+
+  function loseEgg(s){
+    if (s.eggs > 1) { s.eggs--; return 'Ranger Rosa took one egg to the rescue center to keep it safe.'; }
+    apply(s, {safe:-2}); return 'That was close! The last egg is okay.';
+  }
+
+  /* Each event: who can see it, the story, and choices. A choice may cost one helping hand (cost:1). */
+  const EVENTS = [
+    { id:'raccoon', e:'🦝', t:'A raccoon is sniffing by the pond!', c:[
+      { e:'🏠', l:'Hide inside', h:'Safe, but boring', run:s => s.home >= 1
+          ? {t:'The turtles hid in their home until it left.', d:{safe:1, happy:-1}}
+          : {t:'There is no home to hide in! The turtles were scared.', d:{safe:-1, happy:-2}} },
+      { e:'📣', l:'Scare it away', h:'Uses 1 hand', cost:1, run:() => ({t:'You clapped and it ran off!', d:{safe:2}}) },
+      { e:'🎲', l:'Keep playing', h:'Risky!', run:(s,r) => s.home >= 2
+          ? {t:'The fence kept the raccoon out. Good building!', d:{happy:1}}
+          : r() < .5 ? {t:'The raccoon wandered off. Lucky!', d:{happy:1}}
+                     : {t:'The raccoon chased the turtles!', d:{safe:-4, happy:-2}} } ] },
+    { id:'storm', e:'⛈️', t:'A big storm is coming!', c:[
+      { e:'🏠', l:'Go to the home', h:'Stay dry', run:s => s.home >= 1
+          ? {t:'Cozy and dry inside.', d:{happy:-1}}
+          : {t:'No home yet! The turtles got cold and wet.', d:{health:-2, happy:-1}} },
+      { e:'💦', l:'Splash in the rain', h:'Fun, but cold', run:() => ({t:'So much fun! But now they are chilly.', d:{happy:3, health:-2, safe:-1}}) } ] },
+    { id:'hot', e:'🥵', t:'It is very hot. The pond is getting low.', c:[
+      { e:'🚿', l:'Add cool water', h:'Uses 1 hand', cost:1, run:() => ({t:'Ahh! Cool fresh water.', d:{health:2, happy:1}}) },
+      { e:'🤷', l:'Do nothing', h:'Risky!', run:() => ({t:'The pond got warm and yucky.', d:{health:-3}}) } ] },
+    { id:'trash', e:'🗑️', t:'The wind blew trash into the pond.', c:[
+      { e:'🧤', l:'Pick it up', h:'Uses 1 hand', cost:1, run:() => ({t:'All clean! Thank you, helper.', d:{health:1, happy:1}}) },
+      { e:'🤷', l:'Leave it', h:'Risky!', run:() => ({t:'The dirty water made the turtles feel sick.', d:{health:-3}}) } ] },
+    { id:'kids', e:'🧒', t:'Some kids want to pick up the turtles.', c:[
+      { e:'👀', l:'Look, don\'t touch', h:'Gentle', run:() => ({t:'The kids watched quietly. Turtles like that!', d:{safe:1, happy:1}}) },
+      { e:'🤲', l:'Let them hold', h:'Risky!', run:() => ({t:'Being picked up scared the turtles.', d:{safe:-3, health:-1}}) } ] },
+    { id:'tummy', e:'🤢', t:'Too much candy! The turtles have a tummy ache.', when:s => s.sweet, c:[
+      { e:'🛌', l:'Rest and eat greens', h:'Uses 1 hand', cost:1, run:() => ({t:'Rest and greens helped a lot.', d:{health:2, food:1}}) },
+      { e:'🍬', l:'More candy', h:'Yummy, but…', run:() => ({t:'Uh oh. The tummy ache got worse.', d:{happy:1, health:-3}}) } ] },
+    { id:'dog', e:'🐕', t:'A big dog is barking close by.', c:[
+      { e:'🐢', l:'Hide in shells', h:'Safe, but sad', run:() => ({t:'The turtles hid until it was quiet.', d:{happy:-2}}) },
+      { e:'🧍', l:'Stand guard', h:'Uses 1 hand', cost:1, run:() => ({t:'You stayed close. The turtles felt brave.', d:{safe:1}}) } ] },
+    { id:'rainbow', lucky:1, e:'🌈', t:'A rainbow over the pond!', c:[{ e:'😊', l:'Yay!', run:() => ({t:'What a pretty day.', d:{happy:2}}) }] },
+    { id:'bugs', lucky:1, e:'🐛', t:'The turtles found yummy bugs.', c:[{ e:'😋', l:'Yum!', run:() => ({t:'Crunch, crunch!', d:{food:3}}) }] },
+    { id:'gift', lucky:1, e:'🧑‍🌾', t:'A neighbor brought fresh lettuce.', c:[{ e:'🙏', l:'Thank you!', run:() => ({t:'Fresh and healthy.', d:{food:2, health:1}}) }] },
+    // egg time only
+    { id:'crow', egg:1, e:'🐦‍⬛', t:'A crow is looking at the eggs!', c:[
+      { e:'🧍', l:'Guard the nest', h:'Uses 1 hand', cost:1, run:() => ({t:'The crow flew away.', d:{safe:1}}) },
+      { e:'🍂', l:'Cover with leaves', h:'Works if Safe is high', run:s => s.m.safe >= 5
+          ? {t:'The crow could not find the eggs.', d:{warm:1}} : {t:loseEgg(s), d:{}} },
+      { e:'🤷', l:'Do nothing', h:'Risky!', run:s => ({t:loseEgg(s), d:{}}) } ] },
+    { id:'cold', egg:1, e:'🥶', t:'A cold night is coming. Eggs need to stay warm.', c:[
+      { e:'🏖️', l:'Add warm sand', h:'Uses 1 hand', cost:1, run:() => ({t:'Snug and warm.', d:{warm:3}}) },
+      { e:'🤷', l:'Do nothing', h:'Risky!', run:() => ({t:'Brrr! The nest got cold.', d:{warm:-4}}) } ] },
+    { id:'flood', egg:1, e:'🌊', t:'Rain is filling the nest with water!', c:[
+      { e:'⛏️', l:'Dig a little ditch', h:'Uses 1 hand', cost:1, run:() => ({t:'The water ran away from the nest.', d:{safe:1}}) },
+      { e:'🎲', l:'Hope it stops', h:'Risky!', run:(s,r) => r() < .5 ? {t:'The rain stopped just in time!', d:{}} : {t:loseEgg(s), d:{warm:-2}} } ] },
+    { id:'fox', egg:1, e:'🦊', t:'Fox tracks near the nest!', c:[
+      { e:'🔨', l:'Fix the fence', h:'Uses 1 hand', cost:1, run:() => ({t:'Strong fence. No fox tonight.', d:{safe:3}}) },
+      { e:'🤷', l:'Do nothing', h:'Risky!', run:() => ({t:'The fox came close. The turtles are worried.', d:{safe:-4}}) } ] },
+  ];
+  function pickEvent(s, r = Math.random){
+    if (s.day < 2 || r() > .7) return null;
+    let pool = EVENTS.filter(ev => ev.id !== s.last && (!ev.when || ev.when(s)) && (!ev.egg || s.phase === 'eggs'));
+    const tum = pool.find(ev => ev.id === 'tummy'); if (tum) return (s.last = 'tummy', tum);
+    if (s.phase === 'eggs' && r() < .6) pool = pool.filter(ev => ev.egg);
+    else { const lucky = r() < .25; pool = pool.filter(ev => !ev.egg && !!ev.lucky === lucky); }
+    const ev = pool[Math.floor(r() * pool.length)]; s.last = ev.id; return ev;
+  }
+  function choose(s, ev, i, r = Math.random){
+    const c = ev.c[i]; if (c.cost) s.acts = Math.max(0, s.acts - c.cost);
+    const res = c.run(s, r); return { t:res.t, chips:apply(s, res.d) };
+  }
+
+  /* Bedtime: score the day, then the night wears things down. Returns story lines for the night card. */
+  function night(s){
+    const L = [], m = s.m, all = ['food','health','happy','safe'];
+    if (s.phase === 'care'){
+      if (all.every(k => m[k] >= STAR)) { if (s.hearts < HEARTS) s.hearts++; L.push(['💗','All four bars reached the star line. You earned a love heart!']); }
+      else if (all.some(k => m[k] <= 2) && s.hearts > 0) { s.hearts--; L.push(['💔','One bar was very low. A love heart faded.']); }
+      else { const low = all.filter(k => m[k] < STAR).map(k => NAMES[k][1]).join(' and ');
+             L.push(['⭐','No heart today. ' + low + ' did not reach the star line.']); }
+      if (s.hearts >= HEARTS && s.nest >= NEST){ s.phase = 'eggs'; s.eggs = EGGS; s.warm = 6; s.hatch = HATCH;
+        L.push(['🥚','Mama turtle laid ' + EGGS + ' eggs in the nest! Keep them warm and safe.']); }
+      else if (s.hearts >= HEARTS) L.push(['🏖️','The turtles are ready! Mama needs a sandy nest.']);
+      else if (s.hearts === 3 && s.nest === 0) L.push(['🏖️','You can now dig a nest in the sand.']);
+    } else if (s.phase === 'eggs'){
+      if (s.warm >= 4 && m.safe >= 4 && m.food >= 3) { s.hatch--; L.push(['🥚', s.hatch > 0 ? 'The eggs are growing! ' + s.hatch + ' more good ' + (s.hatch === 1 ? 'night' : 'nights') + '.' : 'Crack… crack… the eggs are hatching!']); }
+      else L.push(['⏳','The eggs did not grow tonight. They need ' + (s.warm < 4 ? 'a warmer nest' : m.safe < 4 ? 'a safer home' : 'a well-fed mama') + '.']);
+      if (s.hatch <= 0) { s.phase = 'family'; s.babies = s.eggs; return L; }
+      s.warm = clamp(s.warm - 2);
+      if (s.warm === 0) { L.push(['🥶', loseEgg(s)]); s.warm = 4; }
+    }
+    m.food = clamp(m.food - 2); m.happy = clamp(m.happy - 2); m.health = clamp(m.health - 1);
+    if (s.home < 2) m.safe = clamp(m.safe - 1);
+    if (m.food <= 2) { m.health = clamp(m.health - 1); L.push(['🥬','Hungry tummies make turtles feel weak.']); }
+    if (m.health <= 2) { m.happy = clamp(m.happy - 1); L.push(['💧','Feeling sick makes turtles sad.']); }
+    s.sweet = s.treats >= 2; s.treats = 0;
+    const zero = all.filter(k => m[k] === 0);
+    s.maxActs = 3;
+    if (zero.length){ zero.forEach(k => m[k] = 4); s.hearts = Math.max(0, s.hearts - 1); s.maxActs = 2;
+      L.push(['🧑‍⚕️', NAMES[zero[0]][1] + ' ran out. The turtles hid in their shells, so Ranger Rosa came to help. You get 2 hands tomorrow.']); }
+    s.day++; s.acts = s.maxActs;
+    return L;
+  }
+  return { newGame, actionsFor, act, pickEvent, choose, night, fxHint, NAMES, HOMES, STAR, HEARTS, NEST, HATCH };
+})();
+if (typeof module !== 'undefined') module.exports = TC;
+</script>
+
+<script>
+/* ---------- Screen ---------- */
+const $ = id => document.getElementById(id);
+const KEY = 'turtle-club-v1';
+let S = null;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const load = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); return j && j.v === 1 ? j : null; } catch(e){ return null; } };
+const wipe = () => { try { localStorage.removeItem(KEY); } catch(e){} };
+function say(text){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/[^\w\s.,!?'’-]/g,' ')); u.rate = .9; speechSynthesis.speak(u); } catch(e){} }
+
+const SP = {"mama-happy":[367,243],"mama-ok":[366,244],"mama-sad":[370,243],"mama-hide":[320,210],"papa-happy":[336,222],"papa-ok":[333,216],"papa-sad":[342,214],"papa-hide":[298,178]};
+const CARDS = 'raccoon storm hot trash kids tummy dog rainbow bugs gift crow cold flood fox ranger family'.split(' ');
+const art = n => 'art/' + n + '.webp';
+// a cut-out placed by its bottom-centre, in % of the painted scene
+const sp = (n, cx, base, w, cls, flip) => `<img class="sp ${cls || ''}" src="${art(n)}" alt="" style="left:${cx}%;top:${base}%;width:${w}%;--f:${flip ? -1 : 1}">`;
+function scene(){
+  const m = S.m, low = Math.min(m.food, m.health, m.happy, m.safe);
+  const pose = low <= 1 ? 'hide' : low <= 3 ? 'sad' : low < TC.STAR ? 'ok' : 'happy', k = 19 / 367;
+  const fam = S.phase === 'family';
+  let h = `<img class="bg" src="${art('scene-' + S.home)}" alt="The turtle pond">`;
+  h += sp('mama-' + pose, 20, 74, SP['mama-' + pose][0] * k, 'bob');
+  h += sp('papa-' + pose, 48, 71, SP['papa-' + pose][0] * k, 'bob2', true);
+  if (!fam && (S.nest >= 1 || S.phase === 'eggs')){
+    const full = S.nest >= 2 || S.phase === 'eggs';
+    h += sp('nest', 34, 96, full ? 22 : 13);
+    if (S.phase === 'eggs'){ for (let i = 0; i < S.eggs; i++) h += sp('egg', 29.6 + i * 2.2, 87.5 - (i % 2) * 1.6, 2.7);
+      if (S.warm >= 7) h += `<span class="steam" style="left:33%;top:77%">♨️</span>`; }
+  }
+  if (fam) for (let i = 0; i < S.babies; i++) h += sp('baby-' + i, 14 + i * 11.5, 95 - (i % 2) * 4, 11, i % 2 ? 'bob' : 'bob2');
+  return h;
+}
+/* Fit the painting to the screen. Wide screens: it covers everything and the controls float over the pond.
+   Tall screens: the sand and turtles fill the width and a glass sheet holds the controls below. */
+let LAND = true;
+function layout(){
+  const vw = innerWidth, vh = innerHeight, st = $('stage').style, dk = $('dock').style;
+  LAND = vw / vh >= 1.2;
+  document.body.className = (LAND ? 'land' : 'port') + (document.body.classList.contains('night') ? ' night' : '');
+  const clamp = (lo, v, hi) => Math.max(lo, Math.min(hi, v));
+  dk.top = dk.height = '';
+  let W, H, left, top;
+  if (LAND){
+    const s = Math.max(vw / 1365, vh / 768); W = 1365 * s; H = 768 * s;
+    const panel = $('dock').offsetWidth + 24;                     // keep the turtles clear of the control panel
+    left = clamp(vw - W, (vw - panel) / 2 - .35 * W, 0); top = vh - H;
+  } else {
+    const sheet = $('dock').offsetHeight, avail = vh - sheet;
+    const s = Math.max(vw / 1365, Math.min(vw / (.52 * 1365), avail / (.70 * 768))); W = 1365 * s; H = 768 * s;
+    left = clamp(vw - W, vw / 2 - .335 * W, 0);
+    if (H >= avail + 30){ top = avail + 30 - H; }
+    else { top = 0; dk.top = (H - 30) + 'px'; }
+  }
+  st.width = W + 'px'; st.height = H + 'px'; st.left = left + 'px'; st.top = top + 'px';
+}
+addEventListener('resize', layout);
+
+function meter(k, v){
+  const [e, n] = TC.NAMES[k];
+  return `<div class="m g ${v <= 2 ? 'low' : ''}"><div class="lab"><span>${e} ${n}${v <= 2 ? ' ⚠️' : ''}</span><span>${v}</span></div>
+    <div class="bar"><div class="fill" style="width:${v * 10}%;background:var(--${k});color:var(--${k})"></div>${k === 'warm' ? '' : '<div class="star"></div>'}</div></div>`;
+}
+function render(){
+  $('brand').innerHTML = `<span><small>JACK'S GAMES</small>Turtle Club</span><span class="day">Day ${S.day}</span>`;
+  if (S.phase === 'care'){ let g = ''; for (let i = 0; i < TC.HEARTS; i++) g += `<span class="h ${i < S.hearts ? 'on' : ''}">💗</span>`;
+    $('goal').innerHTML = g + `<span class="t">${S.hearts} of ${TC.HEARTS}</span>`; }
+  else if (S.phase === 'family') $('goal').innerHTML = '⭐'.repeat(S.babies) + '<span class="t">Happy family!</span>';
+  else $('goal').innerHTML = '🥚'.repeat(S.eggs) + `<span class="t">${S.hatch} good ${S.hatch === 1 ? 'night' : 'nights'} to go</span>`;
+  $('stage').innerHTML = scene();
+  $('back').style.backgroundImage = `url(${art('scene-' + S.home)})`;
+  const keys = ['food','health','happy','safe'].concat(S.phase === 'eggs' ? ['warm'] : []);
+  $('meters').style.setProperty('--mc', innerWidth < 520 ? (keys.length > 4 ? 3 : 2) : keys.length);
+  $('meters').innerHTML = keys.map(k => meter(k, k === 'warm' ? S.warm : S.m[k])).join('');
+  if (S.phase === 'family'){ $('acts').innerHTML = '';
+    $('foot').innerHTML = `Your turtle family is happy and safe. <button class="sleep" id="again">🔁 Play again</button>`;
+    $('again').onclick = start; return layout(); }
+  let hd = '<span>Helping hands</span>'; for (let i = 0; i < S.maxActs; i++) hd += `<span class="dot ${i < S.acts ? '' : 'used'}">🖐️</span>`;
+  $('foot').innerHTML = hd + `<button class="sleep ${S.acts === 0 ? 'go' : ''}" id="sleep">🌙 Bedtime</button>`;
+  $('sleep').onclick = bedtime;
+  $('acts').innerHTML = TC.actionsFor(S).map(a => `<button class="a" data-id="${a.id}" ${a.locked || S.acts <= 0 ? 'disabled' : ''}>
+    <span class="e">${a.e}</span><span class="n">${a.n}</span><span class="fx">${a.note || TC.fxHint(a.fx)}</span></button>`).join('');
+  document.querySelectorAll('.a').forEach(b => b.onclick = () => {
+    const chips = TC.act(S, b.dataset.id); if (!chips) return;
+    save(); render();
+    const r = $('stage').getBoundingClientRect(), f = document.createElement('div'); f.className = 'float g'; f.textContent = chips.join('   ');
+    f.style.left = Math.max(innerWidth * .28, Math.min(innerWidth * .72, r.left + r.width * .34)) + 'px'; f.style.top = Math.max(70, r.top + r.height * .40) + 'px';
+    document.body.appendChild(f); setTimeout(() => f.remove(), 1900);
+  });
+  layout();
+}
+
+/* cards: {e | img, h, p:[...], chips:[...], choices:[{e,l,h,fn}], ok, fn} */
+function card(c){
+  const read = [c.h].concat(c.p || []).join('. '), wide = LAND && c.img && !c.cut;
+  let h = `<button class="say" aria-label="Read to me">🔊</button>`;
+  if (c.img) h += `<img class="pic ${c.cut ? 'cut' : ''}" src="${art(c.img)}" alt="">`;
+  h += `<div class="txt">${c.img ? '' : `<div class="big">${c.e}</div>`}<h2>${c.h}</h2>`;
+  (c.p || []).forEach(t => h += `<p>${t}</p>`);
+  if (c.chips && c.chips.length) h += `<div class="chips">${c.chips.map(x => `<span class="chip">${x}</span>`).join('')}</div>`;
+  h += '<div class="choices">';
+  if (c.choices) c.choices.forEach((ch, i) => h += `<button class="c" data-i="${i}"><span class="e">${ch.e}</span><div><b>${ch.l}</b>${ch.h ? `<span>${ch.h}</span>` : ''}</div></button>`);
+  else h += `<button class="c ok" data-i="-1">${c.ok || 'OK'}</button>`;
+  $('card').className = 'card' + (wide ? ' wide' : '');
+  $('card').innerHTML = h + '</div></div>'; $('ov').classList.remove('show'); void $('ov').offsetWidth; $('ov').classList.add('show');
+  $('card').querySelector('.say').onclick = () => say(read);
+  $('card').querySelectorAll('.c').forEach(b => b.onclick = () => { const i = +b.dataset.i; $('ov').classList.remove('show'); (i < 0 ? c.fn : c.choices[i].fn)(); });
+}
+function bedtime(){
+  const before = S.phase, lines = TC.night(S); save();
+  document.body.classList.add('night');
+  const wake = fn => () => { document.body.classList.remove('night'); fn(); };
+  if (S.phase === 'family') return card({ img:'hatch', cut:1, h:'The eggs are hatching!', p:lines.map(l => l[0] + ' ' + l[1]), ok:'See the babies!', fn:wake(family) });
+  card({ img: lines.some(l => l[0] === '🧑‍⚕️') ? 'card-ranger' : null, e: before === 'care' && S.phase === 'eggs' ? '🥚' : '🌙', h:'Good night, turtles', p:lines.map(l => l[0] + ' ' + l[1]), ok:'☀️ Wake up', fn:wake(morning) });
+  render();
+}
+function morning(){
+  const ev = TC.pickEvent(S); save(); render();
+  if (!ev) return;
+  card({ img:'card-' + ev.id, h:ev.t, p: ev.c.length > 1 ? ['What will you do?'] : [], choices: ev.c.map((c, i) => ({ e:c.e, l:c.l, h:c.h, fn(){
+    const r = TC.choose(S, ev, i); save(); render();
+    card({ e:c.e, h:r.t, chips:r.chips, ok:'OK', fn(){} });
+  }})) });
+}
+function family(){
+  render();
+  const n = S.babies, days = S.day;
+  for (let i = 0; i < 40; i++){ const d = document.createElement('div'); d.className = 'conf'; d.textContent = ['🎉','⭐','💗','🐢','🌸'][i % 5];
+    d.style.left = Math.random() * 100 + 'vw'; d.style.animationDuration = 2.5 + Math.random() * 3 + 's'; d.style.animationDelay = Math.random() * 1.5 + 's';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 7500); }
+  card({ img:'card-family', h:'A happy turtle family!', p:[`<span class="stars">${'⭐'.repeat(n)}${'☆'.repeat(4 - n)}</span>`,
+    `${n} baby ${n === 1 ? 'turtle' : 'turtles'} hatched in ${days} days.`, n === 4 ? 'Every egg hatched. You are a Turtle Club hero!' : 'Can you help all 4 eggs hatch next time?'],
+    choices:[{ e:'👀', l:'Look at my family', fn(){} }, { e:'🔁', l:'Play again', fn:start }] });
+}
+function start(){ wipe(); S = TC.newGame(); save(); render();
+  card({ img:'jack', cut:1, h:'Welcome to Turtle Club!', p:['Two turtles need your help.','You have 3 helping hands each day. Then it is bedtime.','Get all four bars to the star line to earn a love heart.','Earn 5 hearts and dig a nest. Then the eggs will come!'], ok:'Let\'s go!', fn(){} }); }
+
+[0,1,2,3,4].map(i => 'scene-' + i).concat(Object.keys(SP), ['nest','egg','hatch','baby-0','baby-1','baby-2','baby-3'], CARDS.map(c => 'card-' + c)).forEach(n => { new Image().src = art(n); });
+layout();
+S = load();
+if (S && S.phase === 'family') { render(); family(); }
+else if (S) { render();
+  card({ e:'🐢', h:'Welcome back!', p:['Your turtles missed you. It is day ' + S.day + '.'], choices:[{ e:'▶️', l:'Keep playing', fn(){} }, { e:'🔁', l:'Start over', fn:start }] }); }
+else start();
+try{ if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+</script>
+</body>
+</html>
