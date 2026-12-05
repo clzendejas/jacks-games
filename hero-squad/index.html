@@ -437,6 +437,263 @@ body{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold","Nunito",system
   #rungs{margin-top:2px;font-size:10px} #rungs button{height:22px;width:28px;font-size:12px}
   #lab .top h1{font-size:22px}
 }
+
+/* =====================================================================
+   Clean overlay look (the same rules as Turtle Club): the painting is the whole screen and the
+   controls float on it. Bare white words and icons, rings for gauges, one frosted strip where
+   things need grouping, plain white pill buttons. No boxes, no frames, no outlines.
+   ===================================================================== */
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+:root{--dk:#10222d;--sh:0 1px 2px rgba(0,14,30,.6),0 2px 14px rgba(0,14,30,.4);--frost:rgba(255,255,255,.16)}
+body{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;letter-spacing:.01em;font-synthesis:weight}
+.note{font-weight:700;font-size:16px;text-shadow:var(--sh)}
+h1,h2,h3,.top h1,#mapTop h1,.card h2,#panel h2,.box h3,.rlabel,.sideN small,.sideN b,.pow b,.pow small,.box .val,.world h2,.lv,.grp b,.op,.qm,.ans,.hc .need,.hc .lvb,.tl,.pill,.btn,.slot.shut{font-weight:800}
+.top h1,#mapTop h1{text-shadow:var(--sh);-webkit-text-stroke:0}
+/* screens with a painting behind them: the picture is softened, never boxed in */
+#ready,#squad,#map,#lab{background:none!important;isolation:isolate}
+#ready::before,#squad::before,#map::before,#lab::before{content:"";position:fixed;inset:-40px;z-index:-1;background:var(--bg,url(bg/home.webp)) center/cover;filter:blur(18px) brightness(.62) saturate(1.15)}
+#lab::before{--bg:url(bg/lab.webp);filter:blur(7px) brightness(.55) saturate(1.1)}
+/* buttons */
+.btn{border:0;border-image:none;border-radius:99px;background:#fff;color:var(--dk);text-shadow:none;padding:13px 28px;font-size:22px;filter:none;box-shadow:0 6px 22px rgba(0,14,30,.35);letter-spacing:.02em}
+.btn.alt{background:var(--frost);color:#fff;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:none;text-shadow:var(--sh)}
+.btn.dim,.btn.alt.dim{background:rgba(255,255,255,.22);color:rgba(255,255,255,.85);filter:none;box-shadow:none}
+.btn .coin{width:28px;height:28px}
+.btn img{width:22px;height:32px}
+.small,.big{background:none;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,14,30,.7)) drop-shadow(0 2px 10px rgba(0,14,30,.4));border-radius:50%;box-shadow:none}
+.small{width:50px;height:50px}
+.small svg{width:32px;height:32px}
+.big{background:#fff;color:var(--dk);filter:none;box-shadow:0 6px 22px rgba(0,14,30,.35)}
+.big:disabled{background:rgba(255,255,255,.3);color:rgba(255,255,255,.7);filter:none}
+/* counters and gauges */
+.pill{background:none;border:0;padding:0;gap:6px;font-size:26px;text-shadow:var(--sh)}
+.coin{width:34px;height:34px;filter:drop-shadow(0 2px 4px rgba(0,14,30,.5))}
+.pill img{width:26px;height:38px;filter:drop-shadow(0 2px 4px rgba(0,14,30,.5))}
+.tl{font-size:13px;letter-spacing:.12em;text-shadow:var(--sh);gap:8px}
+.tl b{position:relative;background:none;width:56px;height:56px;padding:0;display:grid;place-items:center;font-size:24px;color:#fff;-webkit-text-stroke:0;text-shadow:var(--sh);transition:--p 1.2s ease-out}
+.tl b::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.3) 0);-webkit-mask:radial-gradient(circle,transparent 0 60%,#000 62%);mask:radial-gradient(circle,transparent 0 60%,#000 62%);filter:drop-shadow(0 1px 3px rgba(0,14,30,.5))}
+.xp{display:none}
+.sideN,.sideN.t,.sideN.f,.pow{background:none;border:0;box-shadow:none;color:#fff;text-shadow:var(--sh);padding:0 6px;min-width:0}
+.sideN small,.pow small{font-size:13px;letter-spacing:.14em;opacity:.9}
+.sideN b{font-size:44px} .pow b{font-size:40px}
+#vs>span,#rVs>span{font-size:20px;opacity:.85;text-shadow:var(--sh)}
+/* pop-ups: the scene blurs away; no box */
+.over{background:rgba(8,16,34,.3);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2)}
+.card{background:none;border:0;border-image:none;padding:0;box-shadow:none;max-width:92vw}
+.card h2{font-size:clamp(34px,7vw,56px);text-shadow:var(--sh);color:#fff}
+#bEnd h2{color:#fff}
+#bNews{font-size:22px;text-shadow:var(--sh)}
+#bNews img{background:none;border:0;width:96px;height:96px}
+#bXpRow{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 14px;font-size:26px;text-shadow:var(--sh)}
+/* hero portraits: no frames; one frosted strip holds them */
+#roster,#rRoster,#heroes{background:var(--frost);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border-radius:28px;padding:10px 12px}
+.hc,.hb{background:none;border:0;border-image:none;border-radius:18px;padding:0;aspect-ratio:.8;filter:none}
+.hc img,.hb img{filter:drop-shadow(0 3px 5px rgba(0,14,30,.45))}
+.hc.sel,.hb.on{background:rgba(255,255,255,.22);transform:none;filter:none;border-color:transparent}
+.hc.out img{opacity:.5;filter:grayscale(.5)}
+.hc .lvb{left:50%;top:auto;bottom:-2px;transform:translateX(-50%);background:none;border:0;padding:0;font-size:17px;text-shadow:var(--sh)}
+.hc .in{right:0;top:0;width:26px;height:26px;background:#fff;border:0;color:var(--dk);box-shadow:0 2px 8px rgba(0,14,30,.4)}
+.hc .in svg{width:15px;height:15px}
+.hc .in svg *{stroke:var(--dk)}
+.hc.shut img{opacity:.3}
+.hc .need{text-shadow:var(--sh);font-size:16px}
+.dots{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;text-shadow:var(--sh)}
+.dots i{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,14,30,.5)}
+.dots i.free{background:none;border:3px solid #fff}
+.dots i.shut{background:none;border:3px dotted rgba(255,255,255,.55)}
+.dots small{font-size:12px;opacity:.85;letter-spacing:.06em}
+/* heroes screen */
+#panel{background:none;border:0;border-image:none;padding:0}
+#panel h2{font-size:clamp(26px,4.4vw,40px);text-shadow:var(--sh)}
+.box{background:none;border:0;padding:0;margin-bottom:16px}
+.box h3{font-size:13px;letter-spacing:.14em;opacity:.9;text-shadow:var(--sh)}
+.box .val{font-size:34px;text-shadow:var(--sh)}
+.sps{font-size:32px;color:#fff;text-shadow:var(--sh)} .sps i{opacity:.32}
+.box .btn{font-size:clamp(16px,3.6vw,21px);padding:11px 16px;border:0}
+#pLeft img{filter:drop-shadow(0 8px 14px rgba(0,14,30,.5))}
+#teamRow{justify-content:space-between}
+.gain{position:fixed;z-index:50;pointer-events:none;font-size:30px;color:#fff;text-shadow:var(--sh);transform:translate(-50%,-50%)}
+/* adventure level list */
+.world{background:none!important;border:0;padding:6px 0}
+.world h2{font-size:15px;letter-spacing:.14em;text-shadow:var(--sh)}
+.world h2 .dot{display:none}
+.lv,.lv.new{border:0;border-image:none;border-radius:20px;background:var(--frost);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#fff;text-shadow:var(--sh);filter:none;font-size:26px}
+.lv.new{background:#fff;color:var(--dk);text-shadow:none;box-shadow:0 6px 22px rgba(0,14,30,.35)}
+.lv:disabled{background:rgba(255,255,255,.07);color:rgba(255,255,255,.45);filter:none}
+.lv .st{color:#fff}
+/* home and campaign map */
+.hud{background:linear-gradient(rgba(8,14,34,.55),rgba(8,14,34,0))}
+.top .face{border:3px solid #fff;box-shadow:0 2px 10px rgba(0,14,30,.4)}
+#home .top h1{-webkit-text-stroke:0;text-shadow:var(--sh)}
+.tag{background:none;width:auto;aspect-ratio:auto;padding:0;font-size:max(2.9cqw,24px);letter-spacing:.06em;filter:none;text-shadow:0 2px 3px rgba(0,14,30,.75),0 3px 18px rgba(0,14,30,.6);bottom:-3%}
+#campName{background:none;width:auto;aspect-ratio:auto;padding:0 6px;font-size:clamp(22px,4vw,32px);letter-spacing:.06em;text-shadow:var(--sh)}
+#homeBtns .btn{background:var(--frost);color:#fff;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:none;text-shadow:var(--sh)}
+/* get ready */
+.rf b{background:none;border:0;padding:0;font-size:24px;color:#fff;text-shadow:var(--sh)}
+.rf img{filter:drop-shadow(0 6px 8px rgba(0,14,30,.45));height:clamp(84px,17vh,150px)}
+.rf.boss img{height:clamp(120px,25vh,220px)}
+#rGo{font-size:clamp(26px,5vw,34px);padding:16px 26px}
+#rMid{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 4px 8px}
+/* the fight */
+.hp{height:9px;border:0;background:rgba(0,14,30,.45);box-shadow:0 1px 3px rgba(0,14,30,.4)}
+.ch{height:5px;border:0;background:rgba(0,14,30,.35)}
+#bName{text-shadow:var(--sh)}
+#bFast{padding:8px 16px;font-size:16px}
+/* potion lab: the sum sits straight on the room */
+#labCard{background:none;border:0;border-image:none;padding:0;width:min(100%,860px)}
+#labCard h2{font-size:clamp(18px,3.4vw,26px);text-shadow:var(--sh)}
+.grp{background:none;border:0;padding:0 6px}
+.bots img{filter:drop-shadow(0 3px 4px rgba(0,14,30,.5));width:clamp(28px,5.6vw,58px);height:clamp(40px,8vw,82px)}
+.grp b,.op{text-shadow:var(--sh);font-size:clamp(40px,8vw,68px)}
+.qm{border:6px solid #fff;border-radius:50%;width:clamp(84px,15vw,140px);height:clamp(84px,15vw,140px);min-width:0;color:#fff;text-shadow:var(--sh);padding:0}
+.ans,.ans.yes,.ans.no{border:0;border-image:none;border-radius:50%;background:#fff;color:var(--dk);width:clamp(88px,17vw,132px);height:clamp(88px,17vw,132px);filter:none;box-shadow:0 8px 26px rgba(0,14,30,.4);font-size:clamp(42px,8vw,64px)}
+.ans.no{background:rgba(255,255,255,.2);color:rgba(255,255,255,.55);box-shadow:none}
+.ans.yes{box-shadow:0 0 0 8px rgba(255,255,255,.45),0 8px 26px rgba(0,14,30,.4)}
+#brew{text-shadow:var(--sh);font-size:clamp(14px,2.4vw,18px)}
+#brew i{border:3px solid #fff;width:22px;height:22px} #brew i.on{background:#fff}
+#rungs{text-shadow:var(--sh)} #rungs button{background:var(--frost);color:#fff} #rungs button.on{background:#fff;color:var(--dk)}
+/* adventure play */
+#hearts{filter:drop-shadow(0 2px 4px rgba(0,14,30,.5))}
+@media (orientation:landscape) and (max-height:480px){
+  .tl b{width:44px;height:44px;font-size:19px}
+  .sideN b{font-size:30px} .pill{font-size:22px}
+  .box{margin-bottom:6px} .box .val{font-size:22px} .sps{font-size:22px}
+  .box .btn{font-size:14px;padding:7px 10px}
+  #pJoin{padding:7px 10px}
+  .rf img{height:64px} .rf.boss img{height:90px}
+  #rGo{padding:8px 22px;font-size:24px}
+  .ans,.ans.yes,.ans.no{width:66px;height:66px;font-size:34px}
+  .qm{width:66px;height:66px;border-width:4px}
+  .bots img{width:24px;height:34px} .grp b,.op{font-size:30px}
+  #roster,#rRoster{padding:6px 8px;border-radius:20px}
+}
+
+/* get ready: the monsters are the picture, the heroes wait in the strip below */
+#ready{overflow-y:auto}
+#rFoeRow{flex:1 0 auto!important;min-height:22vh;align-items:flex-end;gap:clamp(14px,5vw,60px);margin:6px 0 0}
+.rf img{height:clamp(90px,24vh,220px)} .rf.boss img{height:clamp(130px,34vh,320px)}
+.rf b{font-size:30px}
+#rVs .sideN b{font-size:56px}
+#rRoster{grid-template-columns:repeat(auto-fill,minmax(clamp(74px,9.5vw,112px),1fr))}
+#rRoster .hc .lvb{font-size:20px}
+/* heroes: the chosen hero stands large */
+#squadBody{align-items:stretch;flex:1 0 auto}
+#roster{align-content:start;grid-template-columns:repeat(auto-fill,minmax(clamp(84px,10vw,120px),1fr))}
+#pLeft img{height:clamp(170px,46vh,460px)}
+#pMain{align-items:center}
+/* the end of a fight */
+#bStars svg{width:96px;height:96px}
+#bXpRow{font-size:34px;gap:16px;margin:14px 0 22px}
+#bXpRow .tl b{width:84px;height:84px;font-size:36px}
+.card .big{width:78px;height:78px} .card .big.go{width:98px;height:98px}
+.card .row{gap:22px}
+#bLostNums .sideN b{font-size:60px}
+@media (orientation:landscape) and (max-height:480px){
+  #rFoeRow{min-height:0} .rf img{height:64px} .rf.boss img{height:92px} .rf b{font-size:20px}
+  #rVs .sideN b{font-size:30px}
+  #pLeft img{height:110px}
+  #bStars svg{width:54px;height:54px} #bXpRow{font-size:22px;margin:4px 0 8px} #bXpRow .tl b{width:50px;height:50px;font-size:22px}
+  .card .big{width:56px;height:56px} .card .big.go{width:68px;height:68px}
+}
+
+.rf img{height:min(24vh,24vw);max-height:220px;min-height:70px} .rf.boss img{height:min(34vh,34vw);max-height:320px}
+#home{isolation:isolate}
+#home::before{content:"";position:fixed;inset:-40px;z-index:-1;background:url(bg/home.webp) center/cover;filter:blur(18px) brightness(.62) saturate(1.15)}
+#roster{align-self:flex-start}
+.dots{font-size:14px} .dots small{font-size:13px}
+@media (orientation:landscape) and (max-height:480px){ .rf img{height:64px;min-height:0} .rf.boss img{height:92px} }
+
+/* ---------- hero strengths and moves ---------- */
+#pRole{font-size:14px;letter-spacing:.14em;opacity:.9;text-shadow:var(--sh);margin:-4px 0 8px}
+#pStats{width:100%;max-width:260px;margin-top:10px;display:grid;gap:7px}
+.stat{display:grid;grid-template-columns:76px 1fr 34px;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-shadow:var(--sh)}
+.stat u{display:block;height:10px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden;text-decoration:none}
+.stat u i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .6s}
+.stat b{font-size:15px;text-align:right}
+.mv{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mv>div{flex:1;min-width:0}
+.mv h3{margin:0;font-size:13px;letter-spacing:.12em;text-shadow:var(--sh)}
+.mv .sps{font-size:24px;letter-spacing:1px}
+.mv .btn{font-size:16px;padding:9px 14px;white-space:nowrap;flex:none}
+.mv.shut{opacity:.6} .mv small{font-size:13px;letter-spacing:.06em;text-shadow:var(--sh)}
+#pLvRow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#pLvRow .val{flex:1;font-size:34px;text-shadow:var(--sh)} #pLvRow .val span{opacity:.7;font-size:22px}
+#pLvRow h3{margin:0;font-size:13px;letter-spacing:.14em;opacity:.9;text-shadow:var(--sh)}
+/* ---------- tower ---------- */
+#tower{background:none!important;isolation:isolate}
+#tower::before{content:"";position:fixed;inset:-40px;z-index:-1;background:url(art/back-cave.webp) center/cover;filter:blur(14px) brightness(.55) saturate(1.2)}
+#twBody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(20px,8vw,90px)}
+#twFloors{display:flex;flex-direction:column-reverse;align-items:center;gap:1.1vh;height:100%;justify-content:center}
+.fl{width:min(7.2vh,60px);height:min(7.2vh,60px);border-radius:50%;background:var(--frost);display:grid;place-items:center;font-size:min(3.4vh,26px);text-shadow:var(--sh);position:relative;flex:none}
+.fl.done{background:#fff;color:var(--dk);text-shadow:none}
+.fl.now{background:#fff;color:var(--dk);text-shadow:none;transform:scale(1.25);box-shadow:0 0 0 8px rgba(255,255,255,.3),0 8px 26px rgba(0,14,30,.4);animation:flp 1.3s ease-in-out infinite}
+@keyframes flp{50%{box-shadow:0 0 0 14px rgba(255,255,255,.18),0 8px 26px rgba(0,14,30,.4)}}
+.fl img{position:absolute;left:112%;top:50%;height:150%;transform:translateY(-50%);filter:drop-shadow(0 3px 5px rgba(0,14,30,.5))}
+#twSide{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:340px;text-align:center}
+#twSide .btn{width:100%}
+#twGo{font-size:30px;padding:16px 30px}
+#chestRow{display:flex;justify-content:center;gap:clamp(12px,4vw,44px);margin:18px 0}
+.chest{width:clamp(96px,22vw,200px);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(20px,4vw,34px);text-shadow:var(--sh);transition:transform .25s,opacity .4s}
+.chest img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,14,30,.5))}
+.chest.shake img{animation:chs .9s ease-in-out infinite}
+.chest:nth-child(2).shake img{animation-delay:.2s} .chest:nth-child(3).shake img{animation-delay:.4s}
+@keyframes chs{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-6deg)}85%{transform:rotate(6deg)}}
+.chest.mine{transform:scale(1.2)} .chest.other{opacity:.45;transform:scale(.85)}
+#chestMsg{font-size:20px;text-shadow:var(--sh);min-height:26px;margin-bottom:14px}
+/* ---------- a special move takes over the whole screen ---------- */
+#cutin{inset:0;top:0;height:auto;border:0;background:rgba(8,12,34,.86);--c:#ffd23f}
+#cutin::before{content:"";position:absolute;left:32%;top:55%;width:260cqmax;height:260cqmax;transform:translate(-50%,-50%);border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,var(--c) 0 3deg,transparent 3deg 11deg);opacity:.55;
+  -webkit-mask:radial-gradient(circle,transparent 0 9%,#000 30%);mask:radial-gradient(circle,transparent 0 9%,#000 30%);animation:rays 5s linear infinite}
+@keyframes rays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#cutin::after{content:"";position:absolute;left:32%;top:55%;width:70cqmin;height:70cqmin;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,var(--c),transparent 68%);opacity:.75}
+#cutin img{left:32%;bottom:2%;height:92%;transform:translateX(-50%);z-index:1;filter:drop-shadow(0 0 2.4cqw var(--c)) drop-shadow(0 1cqw 1cqw rgba(0,0,0,.5))}
+#cutin b{left:auto;right:4%;top:auto;bottom:10%;transform:none;z-index:2;width:44%;text-align:right;font-size:clamp(30px,8.5cqw,96px);color:#fff;-webkit-text-stroke:0;text-shadow:0 .4cqw 0 rgba(0,0,0,.45),0 0 3cqw var(--c);line-height:.95}
+#cutin small{position:absolute;right:4%;bottom:calc(10% + clamp(70px,19cqw,210px));z-index:2;font-size:clamp(16px,2.6cqw,30px);letter-spacing:.16em;text-shadow:var(--sh)}
+.pop{font-size:clamp(28px,6cqw,50px)} .pop.crit{font-size:clamp(38px,8cqw,72px)}
+@media (orientation:landscape) and (max-height:480px){
+  .mv{margin-bottom:5px} .mv .btn{font-size:13px;padding:6px 10px} .mv .sps{font-size:17px} #pLvRow{margin-bottom:6px} #pLvRow .val{font-size:22px}
+  #pStats{gap:3px;margin-top:4px} .stat{font-size:10px} #pRight{display:block}
+  #twGo{font-size:22px;padding:8px 20px} #twSide{gap:8px}
+}
+
+.btn{white-space:nowrap}
+#roster{flex:.85 1 0} #panel{flex:1.5 1 0}
+.chest.mine img,.chest.other img{width:62%}
+#twSide{min-width:min(86vw,320px)} #twGo{font-size:clamp(20px,3.6vw,28px)}
+#twFloors{gap:1.3vh} .fl{width:min(7.6vh,64px);height:min(7.6vh,64px)}
+@media (orientation:portrait){ #twBody{flex-direction:column-reverse;gap:14px} #twFloors{flex-direction:row;flex-wrap:wrap;height:auto;max-width:94vw;gap:10px} .fl{width:44px;height:44px;font-size:20px} .fl img{display:none} #roster,#panel{flex:none} }
+
+#pLvRow,.mv{flex-wrap:wrap}
+#pMain{min-width:0} #pRight{min-width:0}
+@media (max-width:520px){ #pMain{flex-direction:column;align-items:stretch} #pLeft img{height:min(34vh,260px)} #pStats{max-width:none} }
+@media (orientation:landscape) and (max-height:480px){
+  #pLeft{flex:.9 1 0} #pStats{max-width:none} .stat{grid-template-columns:54px 1fr 26px;gap:5px} #pMain{align-items:flex-start}
+  #twFloors{gap:.9vh} .fl{width:min(6.2vh,64px);height:min(6.2vh,64px);font-size:13px} .fl.now{transform:scale(1.15)}
+}
+
+/* ---------- my team ---------- */
+#teampage{background:none!important;isolation:isolate;overflow-y:auto}
+#teampage>*{flex:none}
+#teampage::before{content:"";position:fixed;inset:-40px;z-index:-1;background:url(bg/home.webp) center/cover;filter:blur(18px) brightness(.58) saturate(1.15)}
+#tmHeroes{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,3vw,34px);margin:6px 0 12px}
+.tmh{display:flex;flex-direction:column;align-items:center;text-shadow:var(--sh);min-width:0}
+.tmh img{height:clamp(96px,25vh,230px);max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,14,30,.5))}
+.tmh b{font-size:clamp(20px,3.4vw,30px);line-height:1.1} .tmh small{font-size:clamp(9px,1.5vw,13px);letter-spacing:.12em;opacity:.9}
+#tmGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px clamp(16px,5vw,60px);max-width:980px;width:100%;margin:0 auto}
+#tmStats{display:grid;gap:10px;margin-bottom:16px}
+#tmStats .stat{grid-template-columns:86px 1fr 52px;font-size:14px} #tmStats .stat u{height:14px;border-radius:8px} #tmStats .stat b{font-size:20px}
+#tmCan{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;border-radius:99px;padding:7px 14px;font-size:14px;letter-spacing:.06em;border:2px dashed rgba(255,255,255,.5);color:rgba(255,255,255,.7);text-shadow:var(--sh)}
+.chip.yes{background:#fff;color:var(--dk);border:2px solid #fff;text-shadow:none}
+.chip svg{width:14px;height:14px} .chip.yes svg *{stroke:var(--dk)} .chip i{font-style:normal;font-size:16px;line-height:1}
+.odd{display:flex;align-items:center;gap:14px;margin-bottom:14px;text-shadow:var(--sh)}
+.odd .tl b{width:72px;height:72px;font-size:28px}
+.odd span{display:block;font-size:24px;line-height:1.1} .odd small{display:block;font-size:12px;letter-spacing:.12em;opacity:.9}
+#tmBottom{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:980px;width:100%;margin:14px auto 6px;flex-wrap:wrap}
+#tmTip{font-size:clamp(16px,2.6vw,22px);flex:1;min-width:220px}
+#rBottom .btn.alt{padding-left:16px;padding-right:16px;font-size:17px}
+@media (max-width:620px){ #tmGrid{grid-template-columns:1fr} }
+@media (orientation:landscape) and (max-height:480px){ .tmh img{height:84px} #tmStats{gap:5px;margin-bottom:8px} .odd .tl b{width:50px;height:50px;font-size:20px} .odd span{font-size:18px} .odd{margin-bottom:6px} }
 </style>
 </head>
 <body>
@@ -447,6 +704,7 @@ body{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold","Nunito",system
     <button class="spot" id="goCamp" style="left:19%;top:42%;width:27%;height:42%" aria-label="Campaign"><span class="tag">CAMPAIGN</span></button>
     <button class="spot" id="goAdv" style="left:30%;top:76%;width:24%;height:22%" aria-label="Adventure"><span class="tag">ADVENTURE</span></button>
     <button class="spot" id="goSquad" style="left:54%;top:52%;width:20%;height:30%" aria-label="Heroes"><span class="tag">HEROES</span></button>
+    <button class="spot" id="goTower" style="left:61%;top:24%;width:16%;height:20%" aria-label="Tower"><span class="tag">TOWER</span></button>
     <button class="spot" id="goLab" style="left:82%;top:54%;width:26%;height:44%" aria-label="Potion Lab"><span class="tag">POTION LAB</span></button>
   </div></div>
   <div class="hud"><div class="top">
@@ -462,6 +720,7 @@ body{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold","Nunito",system
   <div id="homeBtns">
     <button class="btn" data-go="goCamp">CAMPAIGN</button>
     <button class="btn" data-go="goAdv">ADVENTURE</button>
+    <button class="btn" data-go="goTower">TOWER</button>
     <button class="btn alt" data-go="goSquad">HEROES</button>
     <button class="btn alt" data-go="goLab">POTION LAB</button>
   </div>
@@ -489,16 +748,18 @@ body{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold","Nunito",system
     <div class="tl" style="flex:1" aria-label="Team level">TEAM LEVEL <b id="sqLv">1</b><div class="xp"><i id="sqXp"></i></div></div>
     <div class="pill"><span class="coin"></span><span id="sqCoins">0</span></div>
     <div class="pill"><img src="ui/potion.webp" alt="Potions"><span id="sqPots">0</span></div>
+    <div class="pill" id="sqMedalP"><img src="ui/emblem.webp" alt="Hero medals"><span id="sqMedals">0</span></div>
+    <div class="pill" id="sqBookP"><img src="ui/scroll.webp" alt="Magic books"><span id="sqBooks">0</span></div>
   </div>
   <div id="squadBody">
     <div id="roster"></div>
     <div id="panel">
-      <h2 id="pName"></h2>
+      <h2 id="pName"></h2><div id="pRole"></div>
       <div id="pMain">
-        <div id="pLeft"><img id="pPic" alt=""><div class="pow"><small>POWER</small><b id="pPow">0</b></div></div>
+        <div id="pLeft"><img id="pPic" alt=""><div class="pow"><small>POWER</small><b id="pPow">0</b></div><div id="pStats"></div></div>
         <div id="pRight">
-          <div class="box"><h3>LEVEL</h3><div class="val" id="pLv"></div><button class="btn" id="pLvBtn"></button></div>
-          <div class="box"><h3 id="pMove"></h3><div class="sps" id="pSp"></div><button class="btn" id="pSpBtn"></button></div>
+          <div id="pLvRow"><div><h3>LEVEL</h3><div class="val" id="pLv"></div></div><button class="btn" id="pLvBtn"></button></div>
+          <div id="pMoves"></div>
           <button class="btn" id="pJoin" style="width:100%;margin-bottom:8px">JOIN THE TEAM</button>
           <div class="note" id="pNote"></div>
         </div>
@@ -516,14 +777,45 @@ body{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold","Nunito",system
   </div>
   <div id="rFoeRow"></div>
   <div id="rVs"><div class="sideN t"><small>YOUR TEAM</small><b id="rTeam">0</b></div><span>VS</span><div class="sideN f"><small>MONSTERS</small><b id="rFoes">0</b></div></div>
-  <div class="rlabel">YOUR TEAM · TAP A HERO TO TAKE THEM OUT</div>
-  <div id="rSlots"></div>
-  <div class="rlabel">YOUR HEROES · TAP TO PUT IN OR TAKE OUT</div>
+  <div id="rMid"><div class="dots" id="rDots"></div><div class="note" style="min-height:0">TAP A HERO TO PUT THEM IN OR TAKE THEM OUT</div></div>
   <div id="rRoster"></div>
   <div class="note" id="rNote" style="margin-top:8px"></div>
   <div id="rBottom">
     <button class="btn alt" id="rHeroes">LEVEL UP</button>
+    <button class="btn alt" id="rTeamBtn">MY TEAM</button>
     <button class="btn" id="rGo">FIGHT!</button>
+  </div>
+</div>
+
+<!-- my team -->
+<div id="teampage" class="screen">
+  <div class="top">
+    <button class="small" id="tmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1>MY TEAM</h1>
+    <div class="sideN"><small>TEAM POWER</small><b id="tmPow">0</b></div>
+  </div>
+  <div id="tmHeroes"></div>
+  <div id="tmGrid">
+    <div><div class="rlabel">STRENGTHS</div><div id="tmStats"></div><div class="rlabel">WHAT THIS TEAM CAN DO</div><div id="tmCan"></div></div>
+    <div><div class="rlabel">NEXT FIGHTS</div><div id="tmOdds"></div></div>
+  </div>
+  <div id="tmBottom"><div class="note" id="tmTip"></div><button class="btn alt" id="tmChange">CHANGE HEROES</button></div>
+</div>
+
+<!-- the tower -->
+<div id="tower" class="screen">
+  <div class="top">
+    <button class="small back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1>TODAY'S TOWER</h1>
+  </div>
+  <div id="twBody">
+    <div id="twFloors"></div>
+    <div id="twSide">
+      <div class="sideN"><small>YOUR TEAM</small><b id="twPow">0</b></div>
+      <div class="note" id="twNote"></div>
+      <button class="btn" id="twGo">CLIMB!</button>
+      <button class="btn alt" id="twHeroes">HEROES</button>
+    </div>
   </div>
 </div>
 
@@ -535,19 +827,27 @@ body{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold","Nunito",system
     <button class="btn alt dim" id="bFast" aria-label="Fast or normal speed" style="padding:8px 16px;font-size:16px">▶▶ FAST</button>
   </div>
   <div id="arena">
-    <div id="cutin"><img id="cutPic" alt=""><b id="cutName"></b></div><div id="flash"></div>
+    <div id="cutin"><img id="cutPic" alt=""><small id="cutWho"></small><b id="cutName"></b></div><div id="flash"></div>
     <div id="vs"><div class="sideN t"><small>YOUR TEAM</small><b id="bTeam">0</b></div><span>VS</span><div class="sideN f"><small>MONSTERS</small><b id="bFoes">0</b></div></div>
   </div>
   <div class="over" id="bEnd">
     <div class="card">
       <div id="bStars"></div>
-      <div><span class="pill"><span style="font-size:17px;letter-spacing:.08em">TEAM XP</span><span id="bXp">+0</span></span></div>
+      <div id="bXpRow"><div class="tl"><b id="bLv">1</b></div><span>TEAM XP <span id="bXp">+0</span></span><span class="pill" style="font-size:inherit"><span class="coin"></span><span id="bCoins">+0</span></span></div>
       <div id="bNews"></div>
       <div class="row">
         <button class="big" id="bMap" aria-label="Back to the stages"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 13h6v6H4zM14 13h6v6h-6z"/></svg></button>
         <button class="big" id="bAgain" aria-label="Fight this stage again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg></button>
         <button class="big go" id="bNext" aria-label="Next stage"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>
       </div>
+    </div>
+  </div>
+  <div class="over" id="bChest">
+    <div class="card">
+      <h2 id="chestTitle">PICK A CHEST!</h2>
+      <div id="chestRow"></div>
+      <div id="chestMsg"></div>
+      <button class="btn" id="chestGo" style="margin:0 auto">KEEP CLIMBING</button>
     </div>
   </div>
   <div class="over" id="bLost">
@@ -564,7 +864,7 @@ body{font-family:"Lilita One",ui-rounded,"Arial Rounded MT Bold","Nunito",system
 </div>
 
 <!-- potion lab -->
-<div id="lab" class="screen" style="background-image:linear-gradient(rgba(12,16,40,.45),rgba(12,16,40,.45)),url(bg/lab.webp)">
+<div id="lab" class="screen">
   <div class="top">
     <button class="small back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1>POTION LAB</h1>
@@ -674,7 +974,7 @@ const LOCK = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 
 
 /* ---------- saved progress ---------- */
 const save = {coins:0, stars:[], sound:true, hero:'hero',
-  potions:0, xp:0, lv:{}, sp:{}, team:[], camp:[], fast:false, rung:0, run:0, slips:0, brew:0, spoil:0};
+  potions:0, xp:0, lv:{}, sp:{}, sp2:{}, items:{medal:0,book:0}, tower:{day:'',floor:0}, team:[], camp:[], fast:false, rung:0, run:0, slips:0, brew:0, spoil:0};
 try{ Object.assign(save, JSON.parse(localStorage.getItem('hero-squad')||'{}')); }catch(e){}
 function persist(){ try{ localStorage.setItem('hero-squad', JSON.stringify(save)); }catch(e){} }
 
@@ -1466,21 +1766,39 @@ function frame(){
      Potion Lab     -> potions    -> each hero's SPECIAL MOVE
    Nothing here runs on a timer or runs out: every mode can be played as often as he likes.
    ===================================================================== */
-const SPECIALS={
-  'hero':['BIG SWING','all'], 'flower-fairy':['HEALING SHOWER','heal'], 'frost-fairy':['BIG FREEZE','freeze'],
-  'star-fairy':['STAR RAIN','all'], 'archer':['ARROW STORM','one'], 'princess':['SUN SHIELD','heal'],
-  'sorceress':['LIGHTNING','all'], 'dragon-pup':['FIRE BREATH','all'], 'giant':['GROUND SMASH','one'], 'wolf-rider':['WOLF CHARGE','one']
+/* Each hero has three special moves. The first is there from the start; the others open as the hero levels up. */
+const MOVES={
+  'hero':[['BIG SWING','all'],['HERO STRIKE','one'],['BRAVE HEART','heal']],
+  'flower-fairy':[['HEALING SHOWER','heal'],['PETAL STORM','all'],['SLEEPY POLLEN','freeze']],
+  'frost-fairy':[['BIG FREEZE','freeze'],['ICE SPEAR','one'],['SNOWSTORM','all']],
+  'star-fairy':[['STAR RAIN','all'],['SHOOTING STAR','one'],['STARLIGHT','heal']],
+  'archer':[['ARROW STORM','one'],['RAIN OF ARROWS','all'],['NET SHOT','freeze']],
+  'princess':[['SUN SHIELD','heal'],['SUN BEAM','one'],['GOLDEN LIGHT','all']],
+  'sorceress':[['LIGHTNING','all'],['THUNDER BOLT','one'],['SLOW SPELL','freeze']],
+  'dragon-pup':[['FIRE BREATH','all'],['FIREBALL','one'],['WARM GLOW','heal']],
+  'giant':[['GROUND SMASH','one'],['EARTHQUAKE','all'],['BIG ROAR','freeze']],
+  'wolf-rider':[['WOLF CHARGE','one'],['PACK HOWL','all'],['WOLF BITE','one']]
 };
+const SPECIALS=Object.fromEntries(Object.entries(MOVES).map(([k,m])=>[k,m[0]]));
+const MOVE_AT=[1,8,16];                                       // the hero level that opens each move
+/* What each hero is good at: attack, health, magic. 1 is ordinary. */
+const STATS={'hero':[1,1.3,.8],'flower-fairy':[.7,.9,1.4],'frost-fairy':[.8,.9,1.3],'star-fairy':[1.1,.8,1.1],'archer':[1.3,.8,.9],
+  'princess':[.9,1.1,1.2],'sorceress':[.9,.8,1.4],'dragon-pup':[1.2,1,1],'giant':[1,1.5,.7],'wolf-rider':[1.3,1,.8]};
+const ROLES={'hero':'DEFENDER','flower-fairy':'HEALER','frost-fairy':'FREEZER','star-fairy':'ALL-ROUNDER','archer':'SHARP SHOOTER',
+  'princess':'HEALER','sorceress':'MAGIC','dragon-pup':'FIRE POWER','giant':'TOUGH','wolf-rider':'FAST ATTACKER'};
 const MAX_SP=5, STAGES=50;
 const hIdx=k=>HEROES.findIndex(h=>h.k===k);
-const hLv=k=>save.lv[k]||1, hSp=k=>save.sp[k]||1;
+const hLv=k=>save.lv[k]||1;
+const hSp=(k,m)=>m?((save.sp2[k]||{})[m]||1):(save.sp[k]||1);     // stars on a hero's move (0, 1 or 2)
+const moveOpen=(k,m)=>hLv(k)>=MOVE_AT[m];
+const starsOf=k=>MOVES[k].reduce((a,_,m)=>a+(moveOpen(k,m)?hSp(k,m):0),0);
 const powerOf=(k,lv,sp)=>8+hIdx(k)+3*(lv-1)+2*(sp-1);
-const hPower=k=>powerOf(k,hLv(k),hSp(k));
+const hPower=k=>powerOf(k,hLv(k),starsOf(k));
 const xpNeed=L=>15+10*L;
 function teamLevel(){ let L=1, x=save.xp; while(x>=xpNeed(L)){ x-=xpNeed(L); L++; } return {L, x, need:xpNeed(L)}; }
 const SLOT_AT=[1,1,1,6,10];                                   // team level that opens each place in the team
 const slots=()=>SLOT_AT.filter(n=>teamLevel().L>=n).length;
-const lvCost=k=>10+2*hLv(k), spCost=k=>hSp(k);
+const lvCost=k=>10+2*hLv(k), spCost=(k,m)=>hSp(k,m);
 /* The team is his to choose (at least one hero). It only fills itself when it is empty. */
 function team(){
   const open=HEROES.filter(heroOpen).map(h=>h.k), n=slots();
@@ -1522,7 +1840,8 @@ function stageFoes(s){
 function simulate(heroes, foes, seed){
   let sd=seed>>>0; const rnd=()=>{ sd=(sd*1664525+1013904223)>>>0; return sd/4294967296; };
   const U=[];
-  heroes.forEach((h,i)=>U.push({id:U.length, side:0, k:h.k, atk:h.p, hp:h.p*5, max:h.p*5, sp:h.sp, ch:i%3, kind:SPECIALS[h.k][1]}));
+  heroes.forEach((h,i)=>{ const st=STATS[h.k]||[1,1,1], hp=Math.round(h.p*5.6*st[1]);
+    U.push({id:U.length, side:0, k:h.k, atk:h.p*st[0], mag:st[2], hp, max:hp, sp:h.sp, ch:i%3, kind:SPECIALS[h.k][1], mv:h.mv||[{kind:SPECIALS[h.k][1],sp:h.sp||1,i:0}], mi:0}); });
   foes.forEach((f,i)=>U.push({id:U.length, side:1, k:f.k, atk:f.n, hp:f.n*5, max:f.n*5, boss:!!f.boss, ch:0, kind:f.boss?'all':null, sp:1}));
   const ev=[], alive=s=>U.filter(u=>u.side===s && u.hp>0), turn=[0,0];
   const hurt=(u,d,list)=>{ d=Math.max(1,Math.round(d)); u.hp=Math.max(0,u.hp-d); list.push({id:u.id, d, hp:u.hp, ko:u.hp<=0}); };
@@ -1533,11 +1852,13 @@ function simulate(heroes, foes, seed){
     if(u.frozen){ u.frozen=false; ev.push({t:'thaw', a:u.id}); side=1-side; continue; }
     const vary=.85+.3*rnd();
     if(u.kind && u.ch>=3){
-      u.ch=0; const e={t:'special', a:u.id, kind:u.kind, hits:[]};
-      if(u.kind==='all') for(const f of foe) hurt(f, u.atk*(u.boss?.6:.65+.15*u.sp)*vary, e.hits);
-      else if(u.kind==='one') hurt(foe[0], u.atk*(2+.4*u.sp)*vary, e.hits);
-      else if(u.kind==='freeze') for(const f of foe){ hurt(f, u.atk*(.3+.1*u.sp)*vary, e.hits); if(f.hp>0 && !f.boss) f.frozen=true; e.hits[e.hits.length-1].frozen=f.frozen; }
-      else if(u.kind==='heal') for(const m of mine){ const d=Math.min(m.max-m.hp, Math.round(u.atk*(.7+.25*u.sp))); m.hp+=d; e.hits.push({id:m.id, d:-d, hp:m.hp}); }
+      u.ch=0;
+      const mv=u.mv?u.mv[u.mi++%u.mv.length]:{kind:u.kind,sp:1,i:0}, K=mv.kind, S=mv.sp, mg=u.mag||1;    // heroes take their moves in turn
+      const e={t:'special', a:u.id, kind:K, m:mv.i, hits:[]};
+      if(K==='all') for(const f of foe) hurt(f, u.atk*mg*(u.boss?.6:.65+.15*S)*vary, e.hits);
+      else if(K==='one') hurt(foe[0], u.atk*mg*(2+.4*S)*vary, e.hits);
+      else if(K==='freeze') for(const f of foe){ hurt(f, u.atk*mg*(.3+.1*S)*vary, e.hits); if(f.hp>0 && !f.boss) f.frozen=true; e.hits[e.hits.length-1].frozen=f.frozen; }
+      else if(K==='heal') for(const m of mine){ const d=Math.min(m.max-m.hp, Math.round(u.atk*mg*(.7+.25*S))); m.hp+=d; e.hits.push({id:m.id, d:-d, hp:m.hp}); }
       ev.push(e);
     }else{
       u.ch++; const e={t:'hit', a:u.id, hits:[]};
@@ -1549,16 +1870,17 @@ function simulate(heroes, foes, seed){
   const won=alive(0).length>0 && !alive(1).length, down=U.filter(u=>u.side===0 && u.hp<=0).length;
   return {units:U, ev, won, stars:won?(down===0?3:down===1?2:1):0};
 }
-const teamSpec=()=>team().map(k=>({k, p:hPower(k), sp:hSp(k)})).sort((a,b)=>b.p-a.p);
+const teamSpec=()=>team().map(k=>({k, p:hPower(k), sp:hSp(k), mv:MOVES[k].map((m,i)=>moveOpen(k,i)?{kind:m[1],sp:hSp(k,i),i}:null).filter(Boolean)})).sort((a,b)=>b.p-a.p);
 const stageOpen=s=>s===0 || (save.camp[s-1]||0)>0;
 
 /* ---------- home ---------- */
 function bars(pre){                                         // team level and its bar, wherever they are shown
   const t=teamLevel();
-  if($(pre+'Lv')) $(pre+'Lv').textContent=t.L;
+  if($(pre+'Lv')){ $(pre+'Lv').textContent=t.L; $(pre+'Lv').style.setProperty('--p', Math.round(100*t.x/t.need)); }
   if($(pre+'Xp')) $(pre+'Xp').style.width=Math.round(100*t.x/t.need)+'%';
   if($(pre+'Coins')) $(pre+'Coins').textContent=save.coins;
   if($(pre+'Pots')) $(pre+'Pots').textContent=save.potions;
+  if($(pre+'Medals')){ $(pre+'Medals').textContent=save.items.medal; $(pre+'MedalP').style.display=save.items.medal?'':'none'; $(pre+'Books').textContent=save.items.book; $(pre+'BookP').style.display=save.items.book?'':'none'; }
 }
 function drawHome(){
   bars('home');
@@ -1618,6 +1940,16 @@ function toggleHero(k){
   else{ if(t.length>=slots()){ sfx.nope(); return 'The team is full. Tap a hero in the team to take them out first.'; } t.push(k); }
   save.team=t; persist(); sfx.pick(); return '';
 }
+function teamDots(el){                                        // one dot for every place in the team: filled, free, or not open yet
+  const n=team().length, open=slots();
+  el.innerHTML='<span>TEAM</span>'+SLOT_AT.map((lv,i)=>i<n?'<i></i>':i<open?'<i class="free"></i>':'<i class="shut"></i>').join('')+(open<SLOT_AT.length?'<small>MORE AT TEAM LEVEL '+SLOT_AT[open]+'</small>':'');
+  el.setAttribute('aria-label',n+' of '+open+' places in the team are filled');
+}
+function floatUp(el, text){                                      // a number floats up from the thing that just changed
+  const r=el.getBoundingClientRect(), d=document.createElement('div'); d.className='gain'; d.textContent=text;
+  d.style.left=(r.left+r.width/2)+'px'; d.style.top=r.top+'px'; document.body.appendChild(d);
+  d.animate([{transform:'translate(-50%,-20%) scale(.6)',opacity:0},{transform:'translate(-50%,-90%) scale(1.15)',opacity:1,offset:.25},{transform:'translate(-50%,-220%) scale(1)',opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>d.remove();
+}
 function teamSlots(row, redraw){                              // the row of team places, shared by two screens
   const t=team();
   for(let i=0;i<SLOT_AT.length;i++){
@@ -1634,14 +1966,14 @@ function openReady(s){ readyStage=s; B=null; drawReady(); show('ready'); }
 function drawReady(note){
   const s=readyStage, w=Math.floor(s/PER_WORLD), foes=stageFoes(s), t=team();
   $('rName').textContent=WORLD_NAMES[w]+' · STAGE '+(s+1);
-  $('ready').style.backgroundImage='linear-gradient(rgba(10,16,40,.72),rgba(10,16,40,.86)),url('+ART_FILES['back-'+WORLD_LOOKS[w]]+')';
+  $('ready').style.setProperty('--bg','url('+ART_FILES['back-'+WORLD_LOOKS[w]]+')');
   $('rTeam').textContent=teamPower(); $('rFoes').textContent=foes.reduce((a,f)=>a+f.n,0);
   $('rFoeRow').innerHTML=foes.map(f=>'<div class="rf'+(f.boss?' boss':'')+'"><img src="'+ART_FILES[f.k]+'" alt=""><b>'+f.n+'</b></div>').join('');
-  const row=$('rSlots'); row.innerHTML=''; teamSlots(row, drawReady);
+  teamDots($('rDots'));
   const box=$('rRoster'); box.innerHTML='';
   for(const h of HEROES.filter(heroOpen)){
     const b=document.createElement('button'), inn=t.includes(h.k);
-    b.className='hc'+(inn?' sel':'');
+    b.className='hc'+(inn?'':' out');
     b.innerHTML='<img src="'+ART_FILES[h.k]+'" alt=""><span class="lvb">'+hPower(h.k)+'</span>'+(inn?'<span class="in">'+TICK+'</span>':'');
     b.setAttribute('aria-label',h.name+', power '+hPower(h.k)+(inn?', in the team. Tap to take out':'. Tap to add to the team')); b.setAttribute('aria-pressed',inn);
     b.onclick=()=>drawReady(toggleHero(h.k));
@@ -1652,6 +1984,7 @@ function drawReady(note){
 $('rGo').onclick=()=>{ sfx.win(); startBattle(readyStage); };
 $('rBack').onclick=()=>{ drawCamp(); show('camp'); };
 $('rHeroes').onclick=()=>openSquad();
+$('rTeamBtn').onclick=()=>openTeam('ready');
 
 /* ---------- campaign: showing a fight ---------- */
 let B=null;                                                   // the fight on screen
@@ -1677,16 +2010,19 @@ function pfx(name, x, y, size, o){                              // a painted eff
   const a=d.animate([{transform:t+' scale(.35)',opacity:0},{transform:t+' scale(1)',opacity:1,offset:.3},{transform:t+' scale(1.2) rotate('+(o.spin||0)+'deg)',opacity:0}],{duration:(o.ms||430)/quick(),easing:'ease-out',fill:'forwards'});
   a.onfinish=()=>d.remove();
 }
+const flashFx=o=>$('flash').animate([{opacity:o},{opacity:0}],{duration:420});
+const ELEMENT=k=>SHOT_ART[k]||(k==='sorceress'?'bolt':null);     // the painted effect that belongs to a hero's magic
 const SHOT_ART={'dragon-pup':'fire','imp':'fire','flower-fairy':'petals','frost-fairy':'ice','princess':'slash','star-fairy':'burst'};
 const sleep=ms=>new Promise(r=>setTimeout(r, ms/quick()));
 const BASE='translate(-50%,-100%)';
-function startBattle(s){
-  const w=Math.floor(s/PER_WORLD), theme=WORLD_LOOKS[w];
-  const spec=teamSpec(), foes=stageFoes(s);
-  const sim=simulate(spec, foes, (Date.now()&0xffff)*31+s);
-  const me=B={s, sim, els:[]};
+function startBattle(s, tw){
+  const w=tw?0:Math.floor(s/PER_WORLD), theme=tw?tw.look:WORLD_LOOKS[w];
+  const spec=teamSpec(), foes=tw?tw.foes:stageFoes(s);
+  const sim=simulate(spec, foes, (Date.now()&0xffff)*31+(tw?tw.floor:s));
+  const me=B={s, sim, els:[], tw};
   $('bEnd').classList.remove('on'); $('bLost').classList.remove('on');
-  $('bName').textContent=WORLD_NAMES[w]+' · STAGE '+(s+1);
+  $('bName').textContent=tw?tw.title:WORLD_NAMES[w]+' · STAGE '+(s+1);
+  $('bChest').classList.remove('on');
   $('bTeam').textContent=spec.reduce((a,h)=>a+h.p,0); $('bFoes').textContent=foes.reduce((a,f)=>a+f.n,0);
   $('bFast').classList.toggle('dim', !save.fast);
   const A=$('arena'); A.style.backgroundImage='url('+ART_FILES['back-'+theme]+')';
@@ -1742,13 +2078,14 @@ function shot(me, a, b, col, delay){                           // something thro
   else d=mk('shot'+(arrow?' arrow':''), x0, y0, arrow?'':'background:radial-gradient(circle,#fff 0 22%,'+col+' 50%,transparent 72%);box-shadow:0 0 2.4cqw '+col);
   const spin=art==='petals'||art==='burst'||art==='ice';
   const t='translate(-50%,-50%) rotate('+(spin?0:ang)+'deg)';
+  for(let i=1;i<5;i++) setTimeout(()=>{ if(B===me) sparks(x0+(x1-x0)*i/5, y0+(y1-y0)*i/5, col||'#fff', 2, 2.5); }, wait+i*52/quick());   // a sparkling trail
   const an=d.animate([{left:x0+'%',top:y0+'%',transform:t+' scale(.5)'},{left:(x0+x1)/2+'%',top:(y0+y1)/2-(arrow?4:1.5)+'%',transform:t+(spin?' rotate(200deg)':'')+' scale(1.15)'},{left:x1+'%',top:y1+'%',transform:t+(spin?' rotate(400deg)':'')+' scale(1)'}],{duration:260/quick(),delay:wait,fill:'both',easing:'linear'});
   return an.finished.catch(()=>{}).then(()=>{ d.remove(); });
 }
 function leap(me, a, b, big){                                  // run up to the enemy, strike, run back
   const q=me.els[a], t=me.els[b], A=$('arena');
   const dx=(t.x-q.x)/100*A.clientWidth*(big?.86:.72)-(q.side?-1:1)*A.clientWidth*.05, dy=(t.y-q.y)/100*A.clientHeight*.9, hop=A.clientHeight*(big?.16:.07);
-  setPose(q, 1, big?620:470);
+  setPose(q, 1, big?620:470); pfx('dust', q.x, q.y-3, big?13:9, {ms:480});
   const z=q.el.style.zIndex; q.el.style.zIndex=150; setTimeout(()=>{ q.el.style.zIndex=z; }, (big?640:480)/quick());
   q.el.animate([{transform:BASE},{transform:BASE+' translate('+dx*.55+'px,'+(dy*.55-hop)+'px) rotate('+(q.side?-8:8)+'deg)',offset:.3},{transform:BASE+' translate('+dx+'px,'+dy+'px) rotate('+(q.side?10:-10)+'deg) scale('+(big?1.18:1.05)+')',offset:.45},{transform:BASE+' translate('+dx+'px,'+dy+'px)',offset:.6},{transform:BASE}],{duration:(big?640:480)/quick(),easing:'ease-in-out'});
 }
@@ -1769,7 +2106,7 @@ function bLand(me, h, col, big){                               // one unit takes
   if(h.d<0){ if(h.d){ bPop(me, h.id, '+'+(-h.d), 'heal'); pfx('heal', q.x, q.y-q.mid, 13, {ms:800, spin:40}); for(let i=0;i<4;i++){ const s=mk('spark', q.x+(Math.random()*8-4), q.y-Math.random()*q.mid, 'background:#bfe6ff'); gone(s,[{transform:'translate(-50%,0) scale(1)',opacity:1},{transform:'translate(-50%,-9cqh) scale(.3)',opacity:0}],700+Math.random()*300); } } return; }
   bPop(me, h.id, '−'+h.d, big?'crit':'');
   sparks(q.x, q.y-q.mid, col||'#fff', big?10:5, big?10:6);
-  pfx('burst', q.x, q.y-q.mid, big?17:10, {rot:Math.random()*60});
+  pfx('burst', q.x, q.y-q.mid, big?24:14, {rot:Math.random()*60}); ring(q.x, q.y-q.mid, col||'#fff', big); bQuake(big);
   setPose(q, 2, h.ko?0:430);
   img.animate([{filter:'brightness(2.6)'},{filter:'brightness(1)'}],{duration:240});
   if(h.frozen) q.el.classList.add('cold');
@@ -1793,17 +2130,21 @@ async function playBattle(me){
       if(col){ cast(me, e.a); await sleep(170); if(!live()) return; tone(700,.06,'sine',0,.05); await shot(me, e.a, h.id, col); }
       else{ leap(me, e.a, h.id); await sleep(215); if(!live()) return; slash(t.x, t.y-t.mid, u.side); }
       if(!live()) return;
-      hitSound(u.side); bLand(me, h, col); await sleep(col?300:380);
+      hitSound(u.side); bLand(me, h, col); if(col && ELEMENT(u.k) && ELEMENT(u.k)!=='slash') pfx(ELEMENT(u.k), t.x, t.y-t.mid, 12, {ms:420,spin:60}); await sleep(col?330:400);
       continue;
     }
     // a special move
     q.ch=0; setCharge(me, e.a);
-    if(u.side===0){
-      const C=$('cutin'), A=$('arena'); $('cutPic').src=ART_FILES[u.k]; $('cutName').textContent=SPECIALS[u.k][0]+'!'; C.style.display='block';
-      C.animate([{transform:'translateX(-100%)'},{transform:'translateX(0)',offset:.16},{transform:'translateX(0)',offset:.8},{transform:'translateX(100%)'}],{duration:950/quick(),easing:'ease-out'}).onfinish=()=>{ C.style.display='none'; };
-      A.style.transformOrigin=q.x+'% '+(q.y-q.mid)+'%';
-      A.animate([{scale:1},{scale:1.1,offset:.2},{scale:1.1,offset:.75},{scale:1}],{duration:1500/quick(),easing:'ease-in-out'});
-      sfx.pick(); await sleep(620); if(!live()) return;
+    if(u.side===0){                                           // the hero and the move's name take over the whole screen
+      const C=$('cutin'), mvn=MOVES[u.k][e.m||0][0];
+      $('cutPic').src=ART_FILES[u.k]; $('cutName').textContent=mvn+'!'; $('cutWho').textContent=HEROES.find(h=>h.k===u.k).name.toUpperCase();
+      C.style.setProperty('--c', col||'#ffd23f'); C.style.display='block';
+      C.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.82},{opacity:0}],{duration:1350/quick()}).onfinish=()=>{ C.style.display='none'; };
+      $('cutPic').animate([{transform:'translateX(-140%) scale(.8)'},{transform:'translateX(-50%) scale(1.04)',offset:.22},{transform:'translateX(-46%) scale(1.1)',offset:.8},{transform:'translateX(40%) scale(1.3)'}],{duration:1350/quick(),easing:'ease-out'});
+      $('cutName').animate([{transform:'translateX(60%) scale(.7)',opacity:0},{transform:'translateX(0) scale(1.08)',opacity:1,offset:.25},{transform:'translateX(0) scale(1)',opacity:1,offset:.85},{transform:'translateX(-10%)',opacity:0}],{duration:1350/quick(),easing:'ease-out'});
+      sfx.pick(); tone(220,.5,'sawtooth',0,.05); tone(440,.4,'triangle',.15,.07);
+      await sleep(1180); if(!live()) return;
+      flashFx(.7);
     }
     sfx.pick(); ring(q.x, q.y-q.mid, col||'#ffd23f', true); setPose(q, 1, 900);
     q.el.querySelector('img').animate([{filter:'brightness(1)'},{filter:'brightness(1.9) drop-shadow(0 0 1.6cqw '+(col||'#ffd23f')+')'},{filter:'brightness(1)'}],{duration:650/quick()});
@@ -1812,17 +2153,18 @@ async function playBattle(me){
     const hits=e.hits;
     if(e.kind==='heal'){
       tone(660,.25,'sine',0,.12); tone(880,.3,'sine',.12,.1);
-      for(const h of hits){ bLand(me, h); await sleep(90); }
+      flashFx(.3);
+      for(const h of hits){ const t=me.els[h.id]; ring(t.x, t.y-t.mid, '#bfe6ff', true); bLand(me, h); await sleep(110); }
     }else if(e.kind==='freeze'){
       for(const h of hits){ const t=me.els[h.id]; pfx('ice', t.x, t.y-t.mid*.7, 15, {ms:800}); }
       tone(1200,.3,'sine',0,.08); await sleep(380); if(!live()) return;
-      bQuake(); for(const h of hits) bLand(me, h, '#9fe3ff');
+      flashFx(.4); bQuake(true); for(const h of hits) bLand(me, h, '#9fe3ff', true);
     }else if(e.kind==='one'){
       const h=hits[0], t=me.els[h.id];
       if(col){ cast(me, e.a); await sleep(150); for(let i=1;i<3;i++) shot(me, e.a, h.id, col, i*110); await shot(me, e.a, h.id, col); await sleep(230); }
       else{ leap(me, e.a, h.id, true); await sleep(290); if(!live()) return; slash(t.x, t.y-t.mid, u.side, true); }
       if(!live()) return;
-      sfx.bonk(); bQuake(true); ring(t.x, t.y-t.mid, '#fff', true); bLand(me, h, col, true);
+      sfx.bonk(); flashFx(.45); bQuake(true); ring(t.x, t.y-t.mid, '#fff', true); pfx(ELEMENT(u.k)||'burst', t.x, t.y-t.mid, 30, {ms:700,spin:40}); bLand(me, h, col, true);
     }else if(u.boss){                                         // the boss jumps and shakes the ground
       setPose(q, 1, 700);
       q.el.animate([{transform:BASE},{transform:BASE+' translateY(-22cqh)',offset:.45},{transform:BASE+' scale(1.12,.88)',offset:.62},{transform:BASE}],{duration:560/quick(),easing:'ease-in'});
@@ -1838,7 +2180,8 @@ async function playBattle(me){
       }
       if(!live()) return;
       sfx.bonk(); bQuake(true);
-      for(const h of hits){ const t=me.els[h.id]; if(!col) slash(t.x, t.y-t.mid, u.side, true); bLand(me, h, col, true); await sleep(70); }
+      flashFx(.5);
+      for(const h of hits){ const t=me.els[h.id]; if(!col) slash(t.x, t.y-t.mid, u.side, true); else if(ELEMENT(u.k)) pfx(ELEMENT(u.k), t.x, t.y-t.mid*(u.k==='sorceress'?1.6:1), u.k==='sorceress'?13:24, {ms:720,spin:u.k==='dragon-pup'?0:70}); bLand(me, h, col, true); await sleep(90); }
     }
     await sleep(560);
   }
@@ -1852,18 +2195,25 @@ async function playBattle(me){
 }
 function endBattle(me){
   const s=me.s, sim=me.sim;
+  if(me.tw && sim.won){                                       // a tower floor: a little experience, then the chests
+    const t=tower(); t.floor=Math.max(t.floor, me.tw.floor+1); save.xp+=4+me.tw.floor; persist(); sfx.cheer();
+    return openChests(me.tw.floor);
+  }
   if(!sim.won){
     sfx.nope();
     $('bLostTeam').textContent=$('bTeam').textContent; $('bLostFoes').textContent=$('bFoes').textContent;
     $('bLost').classList.add('on'); return;
   }
-  const first=!(save.camp[s]>0), had=starCount(), before=teamLevel().L, slotsBefore=slots();
-  const xp=first?12+3*(s+1):6+(s+1);
-  save.xp+=xp; save.camp[s]=Math.max(save.camp[s]||0, sim.stars);
+  const first=!(save.camp[s]>0), had=starCount(), t0=teamLevel(), before=t0.L, slotsBefore=slots();
+  const xp=first?12+3*(s+1):6+(s+1), coins=first?10+2*(s+1):5+(s+1);
+  save.xp+=xp; save.coins+=coins; save.camp[s]=Math.max(save.camp[s]||0, sim.stars);
   const after=teamLevel().L, fresh=HEROES.find(h=>h.need>had && h.need<=starCount());
   welcome(fresh, slots()>slotsBefore); persist(); sfx.cheer();
   $('bStars').innerHTML=[0,1,2].map(n=>STAR.replace('<svg','<svg class="'+(n<sim.stars?'yes':'no')+'" style="animation-delay:'+(n*.18)+'s"')).join('');
-  $('bXp').textContent='+'+xp;
+  $('bXp').textContent='+'+xp; $('bCoins').textContent='+'+coins;
+  const ring=$('bLv'), t1=teamLevel();                          // the ring starts where it was and fills to where it is now
+  ring.style.transition='none'; ring.textContent=t1.L; ring.style.setProperty('--p', t1.L>t0.L?0:Math.round(100*t0.x/t0.need));
+  setTimeout(()=>{ ring.style.transition=''; ring.style.setProperty('--p', Math.round(100*t1.x/t1.need)); }, 500);
   let news='';
   if(after>before) news+='<span>TEAM LEVEL '+after+'!</span>';
   if(slots()>slotsBefore) news+='<span>ROOM FOR ONE MORE HERO!</span>';
@@ -1873,9 +2223,9 @@ function endBattle(me){
   $('bEnd').classList.add('on');
 }
 $('bFast').onclick=()=>{ save.fast=!save.fast; persist(); $('bFast').classList.toggle('dim', !save.fast); };
-$('bMap').onclick=$('bLostMap').onclick=()=>{ B=null; drawCamp(); show('camp'); };
+$('bMap').onclick=$('bLostMap').onclick=()=>{ if(B && B.tw) return openTower(); B=null; drawCamp(); show('camp'); };
 $('bAgain').onclick=()=>startBattle(B.s);
-$('bLostAgain').onclick=()=>openReady(B.s);
+$('bLostAgain').onclick=()=>{ if(B.tw) startTower(); else openReady(B.s); };
 $('bNext').onclick=()=>openReady(B.s+1);
 $('bTrain').onclick=()=>{ B=null; openSquad(); };
 
@@ -1893,42 +2243,168 @@ function drawSquad(note){
     b.onclick=()=>{ picked=h.k; sfx.step(); drawSquad(); };
     box.appendChild(b);
   }
-  const h=HEROES.find(x=>x.k===picked), open=heroOpen(h), lv=hLv(picked), sp=hSp(picked);
-  $('pName').textContent=h.name.toUpperCase(); $('pPic').src=ART_FILES[picked];
-  $('pPow').textContent=hPower(picked);
-  $('pRight').style.visibility=open?'':'hidden';
-  $('pNote').textContent=open?(note||''):'';
-  if(!open){ $('pRight').style.visibility=''; $('pLv').innerHTML='★ '+h.need; $('pLvBtn').style.display=$('pSpBtn').style.display=$('pJoin').style.display='none'; $('pMove').textContent=SPECIALS[picked][0]; $('pSp').innerHTML='<i>★★★★★</i>'; $('pNote').textContent='Win '+(h.need-starCount())+' more stars to open this hero.'; }
-  else{
-    $('pLvBtn').style.display=$('pSpBtn').style.display='';
-    const atCap=lv>=cap;
-    $('pLv').innerHTML=atCap?String(lv):lv+' <span>→</span> '+(lv+1);
-    $('pLvBtn').innerHTML=atCap?'TEAM LEVEL '+cap:'LEVEL UP <span class="coin"></span>'+lvCost(picked);
-    $('pLvBtn').classList.toggle('dim', atCap || save.coins<lvCost(picked));
-    $('pMove').textContent=SPECIALS[picked][0];
-    $('pSp').innerHTML='★'.repeat(sp)+'<i>'+'★'.repeat(MAX_SP-sp)+'</i>';
-    $('pSpBtn').innerHTML=sp>=MAX_SP?'ALL DONE':'POWER UP <img src="ui/potion.webp" alt="potions">'+spCost(picked);
-    $('pSpBtn').classList.toggle('dim', sp>=MAX_SP || save.potions<spCost(picked));
-    $('pJoin').textContent=t.includes(picked)?'LEAVE THE TEAM':'JOIN THE TEAM'; $('pJoin').classList.toggle('alt', t.includes(picked)); $('pJoin').style.display='';
-  }
-  const row=$('teamRow'); row.innerHTML='<b>TEAM</b>'; teamSlots(row, drawSquad);
+  drawHeroPanel(note);
+  const row=$('teamRow'); row.innerHTML='<div class="dots" id="sqDots"></div><button class="btn alt" id="sqTeam" style="font-size:16px;padding:8px 16px">MY TEAM</button>'; teamDots($('sqDots')); $('sqTeam').onclick=()=>openTeam('squad');
   const pw=document.createElement('div'); pw.className='pow'; pw.style.cssText='margin:0 0 0 auto;padding:2px 14px'; pw.innerHTML='<small>TEAM POWER</small><b style="font-size:24px">'+teamPower()+'</b>'; row.appendChild(pw);
 }
+$('pJoin').onclick=()=>drawSquad(toggleHero(picked));
+
+/* ---------- heroes: the chosen hero's strengths, level and moves ---------- */
+function drawHeroPanel(note){
+  const t=team(), cap=teamLevel().L;
+  const h=HEROES.find(x=>x.k===picked), open=heroOpen(h), lv=hLv(picked), k=picked;
+  $('pName').textContent=h.name.toUpperCase(); $('pRole').textContent=ROLES[k]; $('pPic').src=ART_FILES[k];
+  $('pPow').textContent=hPower(k);
+  // strengths, shown against the strongest open hero so he can see who is good at what
+  const names=['ATTACK','HEALTH','MAGIC'], mine=STATS[k].map(v=>Math.round(v*hPower(k)));
+  const best=[0,1,2].map(i=>Math.max(...HEROES.filter(heroOpen).concat(h).map(x=>STATS[x.k][i]*hPower(x.k))));
+  $('pStats').innerHTML=names.map((n,i)=>'<div class="stat"><span>'+n+'</span><u><i style="width:'+Math.round(100*mine[i]/best[i])+'%"></i></u><b>'+mine[i]+'</b></div>').join('');
+  $('pStats').setAttribute('aria-label',names.map((n,i)=>n.toLowerCase()+' '+mine[i]).join(', '));
+  $('pNote').textContent=note||'';
+  if(!open){
+    $('pLvRow').style.display=$('pJoin').style.display='none';
+    $('pMoves').innerHTML=MOVES[k].map(m=>'<div class="mv shut"><div><h3>'+m[0]+'</h3></div></div>').join('');
+    $('pNote').textContent='Win '+(h.need-starCount())+' more stars to open this hero.'; return;
+  }
+  $('pLvRow').style.display='';
+  const atCap=lv>=cap, medal=save.items.medal>0;
+  $('pLv').innerHTML=atCap?String(lv):lv+' <span>→</span> '+(lv+1);
+  $('pLvBtn').innerHTML=atCap?'TEAM LEVEL '+cap:'LEVEL UP '+(medal?'<img src="ui/emblem.webp" alt="with a hero medal">':'<span class="coin"></span>'+lvCost(k));
+  $('pLvBtn').classList.toggle('dim', atCap || (!medal && save.coins<lvCost(k)));
+  const box=$('pMoves'); box.innerHTML='';
+  MOVES[k].forEach((m,i)=>{
+    const d=document.createElement('div');
+    if(!moveOpen(k,i)){ d.className='mv shut'; d.innerHTML='<div><h3>'+m[0]+'</h3><small>OPENS AT LEVEL '+MOVE_AT[i]+'</small></div>'; }
+    else{
+      const sp=hSp(k,i), book=save.items.book>0, full=sp>=MAX_SP;
+      d.className='mv'; d.innerHTML='<div><h3>'+m[0]+'</h3><div class="sps">'+'★'.repeat(sp)+'<i>'+'★'.repeat(MAX_SP-sp)+'</i></div></div>';
+      const b=document.createElement('button'); b.className='btn'+(full || (!book && save.potions<spCost(k,i))?' dim':'');
+      b.innerHTML=full?'DONE':'POWER UP '+(book?'<img src="ui/scroll.webp" alt="with a magic book">':'<img src="ui/potion.webp" alt="potions">'+spCost(k,i));
+      b.setAttribute('aria-label','Power up '+m[0]); b.onclick=()=>powerUp(i); d.appendChild(b);
+    }
+    box.appendChild(d);
+  });
+  $('pJoin').textContent=t.includes(k)?'LEAVE THE TEAM':'JOIN THE TEAM'; $('pJoin').classList.toggle('alt', t.includes(k)); $('pJoin').style.display='';
+}
+function setStars(k, m, n){ if(m){ (save.sp2[k]=save.sp2[k]||{})[m]=n; } else save.sp[k]=n; }
+function powerUp(m){
+  const k=picked, sp=hSp(k,m), book=save.items.book>0;
+  if(sp>=MAX_SP) return;
+  if(!book && save.potions<spCost(k,m)){ sfx.nope(); return drawSquad('Not enough potions yet. Brew more in the Potion Lab.'); }
+  const cost=spCost(k,m), was=hPower(k);
+  if(book) save.items.book--; else save.potions-=cost;
+  setStars(k, m, sp+1); persist(); sfx.win(); drawSquad();
+  floatUp(book?$('sqBooks'):$('sqPots'), '−'+(book?1:cost)); floatUp($('pPow'), '+'+(hPower(k)-was));
+  $('pPic').animate([{filter:'brightness(1)'},{filter:'brightness(1.7) drop-shadow(0 0 14px #ffd23f)'},{filter:'brightness(1)'}],{duration:500});
+}
 $('pLvBtn').onclick=()=>{
-  const cap=teamLevel().L, lv=hLv(picked);
+  const cap=teamLevel().L, lv=hLv(picked), medal=save.items.medal>0;
   if(lv>=cap){ sfx.nope(); return drawSquad('Win Campaign fights to raise the team level. Then heroes can go higher.'); }
-  if(save.coins<lvCost(picked)){ sfx.nope(); return drawSquad('Not enough coins yet. Play Adventure to win more.'); }
-  save.coins-=lvCost(picked); save.lv[picked]=lv+1; persist(); sfx.win(); drawSquad();
+  if(!medal && save.coins<lvCost(picked)){ sfx.nope(); return drawSquad('Not enough coins yet. Win fights and Adventure levels to earn more.'); }
+  const cost=lvCost(picked), was=hPower(picked);
+  if(medal) save.items.medal--; else save.coins-=cost;
+  save.lv[picked]=lv+1; persist(); sfx.win();
+  const opened=MOVE_AT.indexOf(lv+1);
+  drawSquad(opened>0?'NEW MOVE: '+MOVES[picked][opened][0]+'!':'');
+  floatUp(medal?$('sqMedals'):$('sqCoins'), '−'+(medal?1:cost)); floatUp($('pPow'), '+'+(hPower(picked)-was));
   $('pPic').animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:350});
 };
-$('pSpBtn').onclick=()=>{
-  const sp=hSp(picked);
-  if(sp>=MAX_SP) return;
-  if(save.potions<spCost(picked)){ sfx.nope(); return drawSquad('Not enough potions yet. Brew more in the Potion Lab.'); }
-  save.potions-=spCost(picked); save.sp[picked]=sp+1; persist(); sfx.win(); drawSquad();
-  $('pPic').animate([{filter:'brightness(1)'},{filter:'brightness(1.7) drop-shadow(0 0 14px #ffd23f)'},{filter:'brightness(1)'}],{duration:500});
-};
-$('pJoin').onclick=()=>drawSquad(toggleHero(picked));
+
+/* ---------- the tower: a new climb every day ----------
+   Ten floors of fights sized to his own team. Every win lets him pick one of three chests. */
+const TOWER_FLOORS=10;
+const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+function tower(){ if(!save.tower || save.tower.day!==today()) save.tower={day:today(), floor:0}; return save.tower; }
+function towerFoes(f){
+  let sd=0; for(const ch of today()+'/'+f) sd=(sd*31+ch.charCodeAt(0))>>>0;         // the same monsters all day
+  const rnd=()=>{ sd=(sd*1664525+1013904223)>>>0; return sd/4294967296; };
+  const kinds=[...new Set(FOE_KINDS.flat())], pick=()=>kinds[Math.floor(rnd()*kinds.length)];
+  const M=Math.max(8, Math.round(teamPower()*(.5+.055*f)));
+  if(f%5===4){ const b=Math.round(M*.6), m=Math.round(M*.2); return [{k:FOE_BOSS[Math.floor(rnd()*FOE_BOSS.length)], n:b, boss:true},{k:pick(), n:m},{k:pick(), n:Math.max(1,M-b-m)}]; }
+  const count=team().length>3?4:3, out=[]; let left=M;
+  for(let i=0;i<count;i++){ const n=i===count-1?left:Math.max(1,Math.round(M/count*(1.25-.2*i))); left-=n; out.push({k:pick(), n:Math.max(1,n)}); }
+  return out;
+}
+function openTower(){
+  const t=tower(), done=t.floor>=TOWER_FLOORS, box=$('twFloors'); box.innerHTML=''; B=null;
+  for(let f=0;f<TOWER_FLOORS;f++){
+    const d=document.createElement('div'); d.className='fl'+(f<t.floor?' done':f===t.floor?' now':'');
+    d.innerHTML=(f<t.floor?TICK:String(f+1))+(f%5===4 && f>=t.floor?'<img src="art/p/'+towerFoes(f)[0].k+'-0.webp" alt="boss">':'');
+    box.appendChild(d);
+  }
+  $('twPow').textContent=teamPower();
+  $('twGo').style.display=done?'none':''; $('twGo').textContent='CLIMB TO FLOOR '+(t.floor+1);
+  $('twNote').textContent=done?'TOWER CLEARED! A new tower comes tomorrow.':'Win a floor and pick a treasure chest.';
+  show('tower');
+}
+function startTower(){ const f=tower().floor; startBattle(-1, {floor:f, foes:towerFoes(f), title:'TOWER · FLOOR '+(f+1), look:WORLD_LOOKS[(f+1)%WORLD_LOOKS.length]}); }
+function towerPrize(f){
+  const r=Math.random();
+  if(r<.5) return {art:'ui/coin.webp', text:'+'+(20+5*f+R(0,20)), say:'Coins!', get(){ save.coins+=+this.text.slice(1); }};
+  if(r<.75){ const n=f>5?2:1; return {art:'ui/potion.webp', text:'+'+n, say:n>1?'Potions!':'A potion!', get(){ save.potions+=n; }}; }
+  if(r<.88) return {art:'ui/emblem.webp', text:'HERO MEDAL', say:'A hero medal gives one free LEVEL UP.', get(){ save.items.medal++; }};
+  return {art:'ui/scroll.webp', text:'MAGIC BOOK', say:'A magic book gives one free POWER UP.', get(){ save.items.book++; }};
+}
+function openChests(f){
+  const prizes=[0,1,2].map(()=>towerPrize(f)), row=$('chestRow'); row.innerHTML=''; let chosen=false;
+  $('chestTitle').textContent='PICK A CHEST!'; $('chestMsg').textContent=''; $('chestGo').style.display='none';
+  prizes.forEach((pz,i)=>{
+    const b=document.createElement('button'); b.className='chest shake'; b.innerHTML='<img src="art/chest.webp" alt=""><span>&nbsp;</span>'; b.setAttribute('aria-label','Treasure chest '+(i+1));
+    b.onclick=()=>{
+      if(chosen) return; chosen=true; pz.get(); persist(); sfx.cheer();
+      [...row.children].forEach((c,j)=>{ c.classList.remove('shake'); c.classList.add(j===i?'mine':'other'); c.querySelector('img').src=prizes[j].art; c.querySelector('span').textContent=prizes[j].text; });
+      $('chestTitle').textContent='YOU GOT IT!'; $('chestMsg').textContent=pz.say; $('chestGo').style.display='';
+    };
+    row.appendChild(b);
+  });
+  $('bChest').classList.add('on');
+}
+$('chestGo').onclick=()=>{ $('bChest').classList.remove('on'); openTower(); };
+$('twGo').onclick=()=>{ sfx.win(); startTower(); };
+$('twHeroes').onclick=()=>openSquad();
+$('goTower').onclick=()=>{ sfx.pick(); openTower(); };
+
+/* ---------- my team: how the chosen squad stacks up as a whole ---------- */
+let teamBack='squad';
+function bestTotal(i){                                        // the most the open heroes could reach in one strength with this many places
+  return HEROES.filter(heroOpen).map(h=>STATS[h.k][i]*hPower(h.k)).sort((a,b)=>b-a).slice(0,slots()).reduce((a,b)=>a+b,0);
+}
+function winChance(foes, seed){ let w=0; const spec=teamSpec(); for(let i=0;i<20;i++) w+=simulate(spec, foes, seed+i*977).won?1:0; return w*5; }
+function openTeam(from){
+  if(from) teamBack=from;
+  const t=team(), box=$('tmHeroes'); box.innerHTML='';
+  for(const k of t){
+    const h=HEROES.find(x=>x.k===k), d=document.createElement('div'); d.className='tmh';
+    d.innerHTML='<img src="'+ART_FILES[k]+'" alt=""><b>'+hPower(k)+'</b><small>'+ROLES[k]+'</small>'; d.setAttribute('aria-label',h.name+', '+ROLES[k].toLowerCase()+', power '+hPower(k));
+    box.appendChild(d);
+  }
+  $('tmPow').textContent=teamPower();
+  const names=['ATTACK','HEALTH','MAGIC'];
+  $('tmStats').innerHTML=names.map((n,i)=>{ const v=Math.round(t.reduce((a,k)=>a+STATS[k][i]*hPower(k),0)), best=Math.max(v,bestTotal(i));
+    return '<div class="stat"><span>'+n+'</span><u><i style="width:'+Math.round(100*v/best)+'%"></i></u><b>'+v+'</b></div>'; }).join('');
+  // what the team can do, from the moves its heroes have open
+  const kinds=new Set(t.flatMap(k=>MOVES[k].filter((_,i)=>moveOpen(k,i)).map(m=>m[1])));
+  const can=[['heal','HEALS THE TEAM'],['freeze','FREEZES MONSTERS'],['all','HITS EVERYONE'],['one','ONE BIG HIT']];
+  $('tmCan').innerHTML=can.map(c=>'<span class="chip'+(kinds.has(c[0])?' yes':'')+'">'+(kinds.has(c[0])?TICK:'<i>–</i>')+c[1]+'</span>').join('');
+  // how the next fights are likely to go: twenty practice fights each
+  let next=0; while(next<STAGES-1 && (save.camp[next]||0)>0) next++;
+  const tw=tower(), rows=[['NEXT CAMPAIGN STAGE','STAGE '+(next+1), winChance(stageFoes(next), 4000+next)]];
+  if(tw.floor<TOWER_FLOORS) rows.push(["TODAY'S TOWER",'FLOOR '+(tw.floor+1), winChance(towerFoes(tw.floor), 9000+tw.floor)]);
+  $('tmOdds').innerHTML=rows.map(r=>'<div class="odd"><div class="tl"><b style="--p:'+r[2]+'">'+r[2]/5+'</b></div><div><small>'+r[0]+'</small><span>'+r[1]+'</span><small>WINS '+r[2]/5+' OF 20 PRACTICE FIGHTS</small></div></div>').join('');
+  // one piece of advice
+  const out=HEROES.filter(h=>heroOpen(h) && !t.includes(h.k)), cap=teamLevel().L;
+  const healer=out.find(h=>MOVES[h.k].some((m,i)=>m[1]==='heal' && moveOpen(h.k,i)));
+  const low=t.slice().sort((a,b)=>hLv(a)-hLv(b))[0];
+  let tip='This team is ready to fight!';
+  if(t.length<slots() && out.length) tip='There is a free place in the team. Add another hero!';
+  else if(!kinds.has('heal') && healer) tip='No one can heal. Try '+healer.name.toUpperCase()+' in the team.';
+  else if(hLv(low)<cap-1) tip=HEROES.find(h=>h.k===low).name.toUpperCase()+' is only level '+hLv(low)+'. Level up to level '+cap+'.';
+  else if(rows[0][2]<60) tip='The next stage is tough. Power up your special moves.';
+  $('tmTip').textContent=tip;
+  show('teampage');
+}
+$('tmBack').onclick=()=>{ if(teamBack==='ready') drawReady(), show('ready'); else openSquad(); };
+$('tmChange').onclick=()=>openSquad();
 
 /* ---------- potion lab ----------
    Sums get harder a step at a time. Each step is a rung; more can be added to the end of the list
@@ -1991,7 +2467,7 @@ function answer(n, b){
       save.brew=0; save.spoil=0; save.potions++; sfx.cheer();
       const f=document.createElement('img'); f.src='ui/potion.webp'; f.alt=''; f.style.cssText='position:absolute;left:50%;top:50%;width:90px;margin:-70px 0 0 -45px;z-index:9;animation:fly .9s ease-out forwards;pointer-events:none';
       $('lab').appendChild(f); setTimeout(()=>f.remove(), 950);
-      setTimeout(()=>{ $('labPots').textContent=save.potions; $('labPill').animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:400}); drawBrew(); }, 600);
+      setTimeout(()=>{ $('labPots').textContent=save.potions; floatUp($('labPill'), '+1'); $('labPill').animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:400}); drawBrew(); }, 600);
     }
   }
   // six right in a row: one step harder. Two sums missed in a row: one step easier.
