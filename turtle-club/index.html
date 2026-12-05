@@ -12,120 +12,136 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-/* Plan: the painting fills the screen; every control floats on it as frosted glass. Icons + words, never colour alone. */
-:root{--ink:#12303f;--cream:#fff8e7;--glass:rgba(13,42,56,.52);--edge:rgba(255,255,255,.28);--food:#ffad42;--health:#62b9ff;--happy:#ee9af7;--safe:#63e3d2;--warm:#ff8552;--u:clamp(10px,1.55vmin,16px)}
+/* Plan: the painting is the whole screen. Controls are bare white glyphs: bars are small rings on the sky, actions sit on one
+   borderless frosted dock, pop-ups are just a picture and words on the blurred scene. No boxes, no outlines. Shape and sign, never colour alone. */
+:root{--ink:#10222d;--food:#ffb04a;--health:#6cc0ff;--happy:#f3a2fb;--safe:#6fe8d8;--warm:#ff8f5e;--u:clamp(11px,1.75vmin,18px);--sh:0 1px 2px rgba(0,18,30,.55),0 2px 14px rgba(0,18,30,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#12303f;color:#fff;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.g{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid var(--edge);box-shadow:0 6px 22px rgba(6,24,34,.28),inset 0 1px 0 rgba(255,255,255,.22)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+svg.i{width:1em;height:1em;fill:currentColor;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
-#back{position:fixed;inset:-40px;background-size:cover;background-position:30% 100%;filter:blur(26px) brightness(.72) saturate(1.2)}
+#back{position:fixed;inset:-40px;background-size:cover;background-position:30% 50%;filter:blur(26px) brightness(.8) saturate(1.15)}
 #stage{position:fixed;overflow:hidden}
-#stage .bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bgs img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .8s}
+#sprites,#fx{position:absolute;inset:0;pointer-events:none}
 #stage::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a1650,#1a2a6b);mix-blend-mode:multiply;opacity:0;transition:opacity 1.1s;pointer-events:none}
 body.night #stage::after{opacity:.62}
-.sp{position:absolute;transform:translate(-50%,-100%) scaleX(var(--f,1));pointer-events:none;filter:drop-shadow(0 .35vmin .3vmin rgba(40,30,10,.28))}
+.sp{position:absolute;transform:translate(-50%,-100%) scaleX(var(--f,1));filter:drop-shadow(0 .35vmin .3vmin rgba(40,30,10,.28))}
 .sp.bob{animation:bob 3s ease-in-out infinite}
 .sp.bob2{animation:bob 3.6s ease-in-out infinite .6s}
+.sp.pop{animation:spop .5s cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes bob{50%{transform:translate(-50%,calc(-100% - 3%)) scaleX(var(--f,1))}}
+@keyframes spop{from{transform:translate(-50%,-100%) scale(.2);opacity:0}}
 .steam{position:absolute;font-size:calc(var(--u)*1.6);transform:translate(-50%,-100%)}
-body.port #stage{-webkit-mask-image:linear-gradient(#000 calc(100% - 46px),transparent);mask-image:linear-gradient(#000 calc(100% - 46px),transparent)}
-</style>
-<div id="back"></div>
-<div id="stage"></div>
+.prop{position:absolute;transform:translate(-50%,-50%);line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));will-change:transform}
+.dot{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+body.port #stage{-webkit-mask-image:linear-gradient(transparent,#000 var(--ft,0px),#000 calc(100% - 60px),transparent);mask-image:linear-gradient(transparent,#000 var(--ft,0px),#000 calc(100% - 60px),transparent)}
 
-<style>
-#brand,#goal{position:fixed;top:calc(var(--u)*.9 + env(safe-area-inset-top,0px));border-radius:999px;padding:calc(var(--u)*.35) calc(var(--u)*1.1);font-weight:800;font-size:calc(var(--u)*1.25);line-height:1.2;display:flex;align-items:center;gap:calc(var(--u)*.6);z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-#brand{left:calc(var(--u)*.9)}
-#brand small{display:block;font-size:.55em;letter-spacing:.14em;opacity:.8;font-weight:700}
-#brand .day{background:rgba(255,255,255,.2);border-radius:999px;padding:0 calc(var(--u)*.7)}
-#goal{right:calc(var(--u)*.9)}
-#goal .h{filter:grayscale(1) brightness(1.6);opacity:.45;font-size:1.15em}
-#goal .h.on{filter:none;opacity:1}
-#goal .t{font-size:.78em;font-weight:700}
-</style>
-<div id="brand" class="g"></div>
-<div id="goal" class="g"></div>
+/* top line: plain words and shapes on the sky */
+#brand,#goal{position:fixed;top:calc(var(--u)*1.1 + env(safe-area-inset-top,0px));z-index:2;text-shadow:var(--sh);line-height:1.1}
+#brand{left:calc(var(--u)*1.4)}
+#brand small{display:block;font-size:calc(var(--u)*.72);letter-spacing:.2em;font-weight:700;opacity:.9}
+#brand b{font-size:calc(var(--u)*1.7);font-weight:800}
+#goal{right:calc(var(--u)*1.4);text-align:right}
+#goal .row{display:flex;gap:calc(var(--u)*.25);justify-content:flex-end;font-size:calc(var(--u)*1.7);filter:drop-shadow(0 1px 3px rgba(0,18,30,.5))}
+#goal .row .off{opacity:.45}
+#goal .on{color:#ff8fc0}
+#goal small{font-size:calc(var(--u)*.85);font-weight:700;letter-spacing:.04em}
 
-<style>
-#dock{position:fixed;z-index:2;display:flex;flex-direction:column;gap:calc(var(--u)*.7)}
-#meters{display:grid;gap:calc(var(--u)*.45)}
-.m{border-radius:calc(var(--u)*.9);padding:calc(var(--u)*.3) calc(var(--u)*.7) calc(var(--u)*.5);min-width:0}
-.m .lab{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-size:calc(var(--u)*1.02);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.m .bar{height:calc(var(--u)*.62);background:rgba(255,255,255,.22);border-radius:99px;position:relative}
-.m .fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.3,1.4,.5,1);box-shadow:0 0 10px currentColor}
-.m .star{position:absolute;left:60%;top:-3px;bottom:-3px;width:2px;background:#fff;border-radius:2px;opacity:.9}
-.m.low{animation:alarm .7s ease-in-out infinite alternate}
-@keyframes alarm{to{box-shadow:0 0 0 3px #fff,0 0 22px #fff}}
-#acts{display:grid;gap:calc(var(--u)*.6)}
-.a{background:linear-gradient(rgba(255,252,242,.94),rgba(255,244,214,.9));color:var(--ink);border-radius:calc(var(--u)*1.3);padding:calc(var(--u)*.4) 4px calc(var(--u)*.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 5px 0 rgba(8,34,46,.45),0 10px 22px rgba(6,24,34,.3),inset 0 2px 0 #fff;transition:transform .12s,box-shadow .12s;min-width:0}
-.a:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(8,34,46,.45),inset 0 2px 0 #fff}
-.a[disabled]{opacity:.5;filter:saturate(.5)}
-.a .e{font-size:calc(var(--u)*2.5);line-height:1.15;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
-.a .n{font-weight:800;font-size:calc(var(--u)*1.12);line-height:1.05;text-align:center}
-.a .fx{font-size:calc(var(--u)*.86);font-weight:700;opacity:.8;line-height:1.3;white-space:nowrap}
-#foot{display:flex;align-items:center;gap:calc(var(--u)*.5);border-radius:calc(var(--u)*1.3);padding:calc(var(--u)*.4) calc(var(--u)*.5) calc(var(--u)*.4) calc(var(--u)*.9);font-weight:700;font-size:calc(var(--u)*1.05)}
-#foot .dot{font-size:calc(var(--u)*1.6);transition:.3s}
-#foot .dot.used{filter:grayscale(1);opacity:.3;transform:scale(.8)}
-.sleep{margin-left:auto;background:linear-gradient(#2b3f8f,#17245c);color:#fff;border-radius:calc(var(--u)*1.1);padding:calc(var(--u)*.5) calc(var(--u)*1.2);font-weight:800;font-size:calc(var(--u)*1.2);box-shadow:0 4px 0 #0c1438,inset 0 1px 0 rgba(255,255,255,.3);white-space:nowrap}
-.sleep.go{animation:pulse .9s ease-in-out infinite alternate}
-@keyframes pulse{to{transform:scale(1.06);box-shadow:0 4px 0 #0c1438,0 0 0 4px rgba(255,255,255,.55),0 0 26px #ffe9a3}}
-/* landscape: controls float on the right, over the pond */
-body.land #dock{right:calc(var(--u)*.9 + env(safe-area-inset-right,0px));top:calc(var(--u)*5 + env(safe-area-inset-top,0px));bottom:calc(var(--u)*.9 + env(safe-area-inset-bottom,0px));width:clamp(210px,29vw,360px);justify-content:center}
-body.land #meters{grid-template-columns:1fr 1fr}
-body.land #acts{grid-template-columns:1fr 1fr}
-body.land .a{min-height:min(15vh,calc(var(--u)*7.4))}
-/* portrait: a glass sheet rises from the bottom */
-body.port #dock{left:0;right:0;bottom:0;padding:calc(var(--u)*1) calc(var(--u)*.9) calc(var(--u)*1.1 + env(safe-area-inset-bottom,0px));justify-content:center}
-body.port #meters{grid-template-columns:repeat(var(--mc,4),1fr)}
-body.port #acts{grid-template-columns:repeat(3,1fr)}
-body.port .a{min-height:calc(var(--u)*6.6);max-height:calc(var(--u)*11)}
-body.port #acts{flex:1;grid-auto-rows:1fr;max-height:calc(var(--u)*23)}
-body.port #dock{background:linear-gradient(transparent,rgba(9,32,44,.55) 30%)}
-.float{position:fixed;z-index:3;transform:translateX(-50%);border-radius:999px;padding:calc(var(--u)*.4) calc(var(--u)*1.2);font-weight:800;font-size:calc(var(--u)*1.35);animation:up 1.8s ease-out forwards;pointer-events:none;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-@keyframes up{0%{opacity:0;margin-top:14px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-34px}}
-</style>
-<div id="dock">
-  <div id="meters"></div>
-  <div id="acts"></div>
-  <div id="foot" class="g"></div>
-</div>
+/* bars: one ring per need */
+#meters{position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:calc(var(--u)*.9 + env(safe-area-inset-top,0px));display:flex;gap:calc(var(--u)*1.3)}
+body.port #meters{top:calc(var(--u)*4.6 + env(safe-area-inset-top,0px))}
+.m{position:relative;width:calc(var(--u)*4);text-align:center;font-size:calc(var(--u)*.9);font-weight:700;letter-spacing:.03em;text-shadow:var(--sh)}
+.m .ring{position:relative;width:calc(var(--u)*4);height:calc(var(--u)*4);border-radius:50%;background:rgba(10,36,50,.30);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);margin-bottom:2px}
+.m .ring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.m circle{fill:none;stroke-width:3.4;stroke-linecap:round}
+.m .trk{stroke:rgba(255,255,255,.26)}
+.m .val{transition:stroke-dashoffset .8s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 0 3px currentColor)}
+.m .gho{stroke:#fff;stroke-dasharray:2 5;stroke-linecap:butt;opacity:0}
+.m .tick{stroke:#fff;stroke-width:2;stroke-linecap:round}
+.m .gl{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--u)*1.75);filter:drop-shadow(0 1px 2px rgba(0,18,30,.45))}
+.m.low .ring{animation:alarm .7s ease-in-out infinite alternate}
+@keyframes alarm{to{box-shadow:0 0 0 3px #fff,0 0 20px #fff}}
+.m.up .ring{animation:mup .7s cubic-bezier(.3,1.6,.5,1)}
+.m.down .ring{animation:mdown .6s}
+@keyframes mup{30%{transform:scale(1.3);box-shadow:0 0 26px #fff}}
+@keyframes mdown{15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+.badge{position:absolute;left:50%;top:100%;white-space:nowrap;font-weight:900;font-size:calc(var(--u)*1.9);letter-spacing:0;pointer-events:none;animation:badge 1.9s ease-out forwards}
+@keyframes badge{0%{transform:translate(-50%,-10px) scale(.2);opacity:0}12%{transform:translate(-50%,0) scale(1.25);opacity:1}22%{transform:translate(-50%,0) scale(1)}80%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,10px);opacity:0}}
+.orb{position:fixed;z-index:4;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--u)*1.9);pointer-events:none;transform:translate(-50%,-50%);color:var(--ink);box-shadow:0 0 18px rgba(255,255,255,.9)}
+.orb.minus{background:#15232d!important;color:#fff;box-shadow:0 0 0 1.5px #fff inset,0 4px 12px rgba(0,0,0,.4)}
+.orb b{position:absolute;right:-22%;top:-22%;width:52%;height:52%;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--u)*1.2);font-weight:900;line-height:1;background:#fff;color:var(--ink)}
 
-<style>
-.ov{position:fixed;inset:0;background:rgba(8,26,38,.5);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:calc(var(--u)*1.2);z-index:5}
-.ov.show{display:flex;animation:fade .25s}
+/* the dock: one frosted surface, bare glyphs */
+#dock{position:fixed;z-index:2;display:flex;align-items:center;border-radius:calc(var(--u)*2.6);background:rgba(12,40,54,.26);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(0,18,30,.22)}
+body.land #dock{flex-direction:column;right:calc(var(--u)*1.2 + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);padding:calc(var(--u)*.9) calc(var(--u)*.5)}
+body.port #dock{flex-direction:column;left:calc(var(--u)*.8);right:calc(var(--u)*.8);bottom:calc(var(--u)*.9 + env(safe-area-inset-bottom,0px));padding:calc(var(--u)*.3) calc(var(--u)*.6) calc(var(--u)*.6)}
+#acts{display:flex;flex-direction:inherit;align-items:center}
+body.port #acts{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:calc(var(--u)*.2)}
+#hands{display:flex;flex-direction:inherit;gap:calc(var(--u)*.45);padding:calc(var(--u)*.5)}
+body.port #hands{flex-direction:row}
+#hands i{width:calc(var(--u)*.75);height:calc(var(--u)*.75);border-radius:50%;background:#fff;transition:.4s}
+#hands i.used{background:rgba(255,255,255,.28);transform:scale(.7)}
+.a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.2);border-radius:calc(var(--u)*1.8);transition:transform .15s,background .25s,opacity .3s;font-size:calc(var(--u)*1.2);font-weight:800;letter-spacing:.01em;text-shadow:0 1px 3px rgba(0,18,30,.6)}
+body.land .a{width:calc(var(--u)*7);height:min(calc(var(--u)*6.3),11.4vh)}
+body.port .a{height:calc(var(--u)*6.2)}
+body.port #sleep{grid-column:span 2;flex-direction:row;gap:calc(var(--u)*.6);font-size:calc(var(--u)*1.4)}
+.a svg{font-size:min(calc(var(--u)*3.3),6.6vh);filter:drop-shadow(0 1px 3px rgba(0,18,30,.45))}
+.a:active{transform:scale(.9)}
+.a[disabled]{opacity:.3}
+.a.on{background:rgba(255,255,255,.3)}
+.a.go{background:rgba(255,255,255,.92);color:var(--ink);text-shadow:none;animation:pulse .9s ease-in-out infinite alternate}
+.a.go svg{filter:none}
+@keyframes pulse{to{transform:scale(1.08);box-shadow:0 0 26px rgba(255,255,255,.9)}}
+.sep{background:rgba(255,255,255,.25);border-radius:1px}
+body.land .sep{width:60%;height:1px;margin:calc(var(--u)*.4) 0}
+body.port .sep{display:none}
+body.busy #dock{pointer-events:none}
+#cap{position:fixed;z-index:3;transform:translateX(-50%);top:calc(var(--u)*9);font-weight:800;font-size:calc(var(--u)*1.9);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s;text-shadow:var(--sh)}
+body.land #cap{top:26%}
+body.port #cap{top:calc(var(--u)*12 + env(safe-area-inset-top,0px))}
+body.land #goal{right:calc(var(--u)*10 + env(safe-area-inset-right,0px))}
+#cap.show{opacity:1}
+
+/* pop-ups: the scene blurs away; a picture and a few words, nothing boxed */
+.ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:calc(var(--u)*1.6);background:rgba(6,24,36,.42);-webkit-backdrop-filter:blur(28px) saturate(1.3);backdrop-filter:blur(28px) saturate(1.3)}
+.ov.show{display:flex;animation:fade .35s}
 @keyframes fade{from{opacity:0}}
-.card{background:var(--cream);color:var(--ink);border-radius:calc(var(--u)*2);width:min(100%,30rem);max-height:96%;overflow:hidden auto;text-align:center;box-shadow:0 24px 60px rgba(4,18,28,.55),0 0 0 1px rgba(255,255,255,.5);position:relative;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
-@keyframes pop{from{transform:scale(.86) translateY(20px);opacity:0}}
-.card .pic{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.card .pic.cut{width:42%;aspect-ratio:auto;object-fit:contain;margin:calc(var(--u)*1.4) auto 0}
-.card .txt{padding:calc(var(--u)*1) calc(var(--u)*1.3) calc(var(--u)*1.3)}
-.card .big{font-size:calc(var(--u)*4.4);line-height:1.1}
-.card h2{margin:0 0 4px;font-size:calc(var(--u)*1.9);line-height:1.1}
-.card p{margin:4px 0;font-size:calc(var(--u)*1.3);font-weight:500;line-height:1.25}
-.card.wide{width:min(100%,54rem);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:stretch;text-align:left}
-.card.wide .pic{height:100%;aspect-ratio:auto;min-height:100%}
-.card.wide .txt{display:flex;flex-direction:column;justify-content:center}
-.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:inherit;margin:8px 0}
-.card:not(.wide) .chips{justify-content:center}
-.chip{background:#fff;border-radius:999px;padding:2px 12px;font-weight:700;font-size:calc(var(--u)*1.1);box-shadow:0 2px 0 rgba(18,48,63,.14)}
-.choices{display:flex;flex-direction:column;gap:calc(var(--u)*.7);margin-top:calc(var(--u)*.8)}
-.c{background:#fff;color:var(--ink);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.6) calc(var(--u)*.9);box-shadow:0 4px 0 rgba(18,48,63,.16);display:flex;align-items:center;gap:calc(var(--u)*.8);text-align:left;transition:transform .12s}
-.c:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(18,48,63,.16)}
-.c .e{font-size:calc(var(--u)*2.3)}
-.c b{display:block;font-size:calc(var(--u)*1.35);line-height:1.1}
-.c span{font-size:calc(var(--u)*.95);font-weight:700;opacity:.75}
-.c.ok{justify-content:center;background:linear-gradient(#2b3f8f,#17245c);color:#fff;font-weight:800;font-size:calc(var(--u)*1.5);box-shadow:0 4px 0 #0c1438}
-.say{position:absolute;right:calc(var(--u)*.7);top:calc(var(--u)*.7);background:rgba(255,255,255,.92);border-radius:50%;width:calc(var(--u)*3);height:calc(var(--u)*3);font-size:calc(var(--u)*1.4);box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:1}
-.stars{font-size:calc(var(--u)*2.6);letter-spacing:4px}
+.card{width:min(100%,26rem);max-height:100%;overflow:hidden auto;text-align:center;animation:rise .45s cubic-bezier(.2,.9,.3,1);text-shadow:0 1px 2px rgba(0,18,30,.4)}
+@keyframes rise{from{transform:translateY(26px);opacity:0}}
+.card .pic{width:100%;max-width:min(22rem,46vh);aspect-ratio:1;object-fit:cover;display:block;margin:0 auto;border-radius:calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*1.4) calc(var(--u)*3.4) rgba(0,10,20,.45)}
+.card .pic.cut{width:38%;aspect-ratio:auto;object-fit:contain;box-shadow:none;border-radius:0;filter:drop-shadow(0 8px 14px rgba(0,10,20,.4))}
+.card .txt{padding-top:calc(var(--u)*1.2)}
+.card h2{margin:0 0 calc(var(--u)*.4);font-size:calc(var(--u)*2.5);line-height:1.12;font-weight:800;letter-spacing:-.01em}
+.card p{margin:calc(var(--u)*.35) 0;font-size:calc(var(--u)*1.45);font-weight:600;line-height:1.3;opacity:.95}
+.card.wide{width:min(100%,56rem);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:calc(var(--u)*3);align-items:center;text-align:left}
+.card.wide .pic{max-width:none}
+.card.wide .txt{padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.1);justify-content:center;margin:calc(var(--u)*.8) 0;font-weight:800;font-size:calc(var(--u)*1.45)}
+.card.wide .chips{justify-content:flex-start}
+.chip{display:flex;align-items:center;gap:.3em}
+.choices{display:flex;flex-direction:column;gap:calc(var(--u)*.7);margin-top:calc(var(--u)*1.3)}
+.c{border-radius:999px;padding:calc(var(--u)*.75) calc(var(--u)*1.6);background:rgba(255,255,255,.95);color:var(--ink);text-shadow:none;text-align:center;font-weight:800;font-size:calc(var(--u)*1.6);line-height:1.15;transition:transform .15s,background .15s}
+.c small{display:block;font-size:.68em;font-weight:600;opacity:.6}
+.c:active{transform:scale(.96);background:#fff}
+.c.alt{background:rgba(255,255,255,.2);color:#fff}
+.say{position:fixed;right:calc(var(--u)*1.4);top:calc(var(--u)*1.2 + env(safe-area-inset-top,0px));width:calc(var(--u)*3);height:calc(var(--u)*3);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--u)*1.6);background:rgba(255,255,255,.18)}
+.stars{display:flex;gap:.15em;justify-content:inherit;font-size:calc(var(--u)*2.6);color:#ffd95a}
+.card:not(.wide) .stars{justify-content:center}
+.stars .off{opacity:.3;color:#fff}
 .conf{position:fixed;top:-40px;font-size:28px;animation:fall linear forwards;z-index:6;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 </style>
+</head>
+<body>
+<div id="back"></div>
+<div id="stage"><div id="bgs"></div><div id="sprites"></div><div id="fx"></div></div>
+<div id="brand"></div>
+<div id="goal"></div>
+<div id="meters"></div>
+<div id="cap"></div>
+<div id="dock"><div id="hands"></div><div id="acts"></div></div>
 <div class="ov" id="ov"><div class="card" id="card"></div></div>
 
 <script id="logic">
@@ -195,7 +211,7 @@ const TC = (() => {
       { e:'🏠', l:'Hide inside', h:'Safe, but boring', run:s => s.home >= 1
           ? {t:'The turtles hid in their home until it left.', d:{safe:1, happy:-1}}
           : {t:'There is no home to hide in! The turtles were scared.', d:{safe:-1, happy:-2}} },
-      { e:'📣', l:'Scare it away', h:'Uses 1 hand', cost:1, run:() => ({t:'You clapped and it ran off!', d:{safe:2}}) },
+      { e:'📣', l:'Scare it away', h:'Uses 1 helping hand', cost:1, run:() => ({t:'You clapped and it ran off!', d:{safe:2}}) },
       { e:'🎲', l:'Keep playing', h:'Risky!', run:(s,r) => s.home >= 2
           ? {t:'The fence kept the raccoon out. Good building!', d:{happy:1}}
           : r() < .5 ? {t:'The raccoon wandered off. Lucky!', d:{happy:1}}
@@ -206,37 +222,37 @@ const TC = (() => {
           : {t:'No home yet! The turtles got cold and wet.', d:{health:-2, happy:-1}} },
       { e:'💦', l:'Splash in the rain', h:'Fun, but cold', run:() => ({t:'So much fun! But now they are chilly.', d:{happy:3, health:-2, safe:-1}}) } ] },
     { id:'hot', e:'🥵', t:'It is very hot. The pond is getting low.', c:[
-      { e:'🚿', l:'Add cool water', h:'Uses 1 hand', cost:1, run:() => ({t:'Ahh! Cool fresh water.', d:{health:2, happy:1}}) },
+      { e:'🚿', l:'Add cool water', h:'Uses 1 helping hand', cost:1, run:() => ({t:'Ahh! Cool fresh water.', d:{health:2, happy:1}}) },
       { e:'🤷', l:'Do nothing', h:'Risky!', run:() => ({t:'The pond got warm and yucky.', d:{health:-3}}) } ] },
     { id:'trash', e:'🗑️', t:'The wind blew trash into the pond.', c:[
-      { e:'🧤', l:'Pick it up', h:'Uses 1 hand', cost:1, run:() => ({t:'All clean! Thank you, helper.', d:{health:1, happy:1}}) },
+      { e:'🧤', l:'Pick it up', h:'Uses 1 helping hand', cost:1, run:() => ({t:'All clean! Thank you, helper.', d:{health:1, happy:1}}) },
       { e:'🤷', l:'Leave it', h:'Risky!', run:() => ({t:'The dirty water made the turtles feel sick.', d:{health:-3}}) } ] },
     { id:'kids', e:'🧒', t:'Some kids want to pick up the turtles.', c:[
       { e:'👀', l:'Look, don\'t touch', h:'Gentle', run:() => ({t:'The kids watched quietly. Turtles like that!', d:{safe:1, happy:1}}) },
       { e:'🤲', l:'Let them hold', h:'Risky!', run:() => ({t:'Being picked up scared the turtles.', d:{safe:-3, health:-1}}) } ] },
     { id:'tummy', e:'🤢', t:'Too much candy! The turtles have a tummy ache.', when:s => s.sweet, c:[
-      { e:'🛌', l:'Rest and eat greens', h:'Uses 1 hand', cost:1, run:() => ({t:'Rest and greens helped a lot.', d:{health:2, food:1}}) },
+      { e:'🛌', l:'Rest and eat greens', h:'Uses 1 helping hand', cost:1, run:() => ({t:'Rest and greens helped a lot.', d:{health:2, food:1}}) },
       { e:'🍬', l:'More candy', h:'Yummy, but…', run:() => ({t:'Uh oh. The tummy ache got worse.', d:{happy:1, health:-3}}) } ] },
     { id:'dog', e:'🐕', t:'A big dog is barking close by.', c:[
       { e:'🐢', l:'Hide in shells', h:'Safe, but sad', run:() => ({t:'The turtles hid until it was quiet.', d:{happy:-2}}) },
-      { e:'🧍', l:'Stand guard', h:'Uses 1 hand', cost:1, run:() => ({t:'You stayed close. The turtles felt brave.', d:{safe:1}}) } ] },
+      { e:'🧍', l:'Stand guard', h:'Uses 1 helping hand', cost:1, run:() => ({t:'You stayed close. The turtles felt brave.', d:{safe:1}}) } ] },
     { id:'rainbow', lucky:1, e:'🌈', t:'A rainbow over the pond!', c:[{ e:'😊', l:'Yay!', run:() => ({t:'What a pretty day.', d:{happy:2}}) }] },
     { id:'bugs', lucky:1, e:'🐛', t:'The turtles found yummy bugs.', c:[{ e:'😋', l:'Yum!', run:() => ({t:'Crunch, crunch!', d:{food:3}}) }] },
     { id:'gift', lucky:1, e:'🧑‍🌾', t:'A neighbor brought fresh lettuce.', c:[{ e:'🙏', l:'Thank you!', run:() => ({t:'Fresh and healthy.', d:{food:2, health:1}}) }] },
     // egg time only
     { id:'crow', egg:1, e:'🐦‍⬛', t:'A crow is looking at the eggs!', c:[
-      { e:'🧍', l:'Guard the nest', h:'Uses 1 hand', cost:1, run:() => ({t:'The crow flew away.', d:{safe:1}}) },
+      { e:'🧍', l:'Guard the nest', h:'Uses 1 helping hand', cost:1, run:() => ({t:'The crow flew away.', d:{safe:1}}) },
       { e:'🍂', l:'Cover with leaves', h:'Works if Safe is high', run:s => s.m.safe >= 5
           ? {t:'The crow could not find the eggs.', d:{warm:1}} : {t:loseEgg(s), d:{}} },
       { e:'🤷', l:'Do nothing', h:'Risky!', run:s => ({t:loseEgg(s), d:{}}) } ] },
     { id:'cold', egg:1, e:'🥶', t:'A cold night is coming. Eggs need to stay warm.', c:[
-      { e:'🏖️', l:'Add warm sand', h:'Uses 1 hand', cost:1, run:() => ({t:'Snug and warm.', d:{warm:3}}) },
+      { e:'🏖️', l:'Add warm sand', h:'Uses 1 helping hand', cost:1, run:() => ({t:'Snug and warm.', d:{warm:3}}) },
       { e:'🤷', l:'Do nothing', h:'Risky!', run:() => ({t:'Brrr! The nest got cold.', d:{warm:-4}}) } ] },
     { id:'flood', egg:1, e:'🌊', t:'Rain is filling the nest with water!', c:[
-      { e:'⛏️', l:'Dig a little ditch', h:'Uses 1 hand', cost:1, run:() => ({t:'The water ran away from the nest.', d:{safe:1}}) },
+      { e:'⛏️', l:'Dig a little ditch', h:'Uses 1 helping hand', cost:1, run:() => ({t:'The water ran away from the nest.', d:{safe:1}}) },
       { e:'🎲', l:'Hope it stops', h:'Risky!', run:(s,r) => r() < .5 ? {t:'The rain stopped just in time!', d:{}} : {t:loseEgg(s), d:{warm:-2}} } ] },
     { id:'fox', egg:1, e:'🦊', t:'Fox tracks near the nest!', c:[
-      { e:'🔨', l:'Fix the fence', h:'Uses 1 hand', cost:1, run:() => ({t:'Strong fence. No fox tonight.', d:{safe:3}}) },
+      { e:'🔨', l:'Fix the fence', h:'Uses 1 helping hand', cost:1, run:() => ({t:'Strong fence. No fox tonight.', d:{safe:3}}) },
       { e:'🤷', l:'Do nothing', h:'Risky!', run:() => ({t:'The fox came close. The turtles are worried.', d:{safe:-4}}) } ] },
   ];
   function pickEvent(s, r = Math.random){
@@ -256,10 +272,10 @@ const TC = (() => {
   function night(s){
     const L = [], m = s.m, all = ['food','health','happy','safe'];
     if (s.phase === 'care'){
-      if (all.every(k => m[k] >= STAR)) { if (s.hearts < HEARTS) s.hearts++; L.push(['💗','All four bars reached the star line. You earned a love heart!']); }
-      else if (all.some(k => m[k] <= 2) && s.hearts > 0) { s.hearts--; L.push(['💔','One bar was very low. A love heart faded.']); }
+      if (all.every(k => m[k] >= STAR)) { if (s.hearts < HEARTS) s.hearts++; L.push(['💗','Every ring is past its mark. You earned a love heart!']); }
+      else if (all.some(k => m[k] <= 2) && s.hearts > 0) { s.hearts--; L.push(['💔','One ring was very low. A love heart faded.']); }
       else { const low = all.filter(k => m[k] < STAR).map(k => NAMES[k][1]).join(' and ');
-             L.push(['⭐','No heart today. ' + low + ' did not reach the star line.']); }
+             L.push(['⭐','No heart today. ' + low + ' did not reach the mark.']); }
       if (s.hearts >= HEARTS && s.nest >= NEST){ s.phase = 'eggs'; s.eggs = EGGS; s.warm = 6; s.hatch = HATCH;
         L.push(['🥚','Mama turtle laid ' + EGGS + ' eggs in the nest! Keep them warm and safe.']); }
       else if (s.hearts >= HEARTS) L.push(['🏖️','The turtles are ready! Mama needs a sandy nest.']);
@@ -292,122 +308,275 @@ if (typeof module !== 'undefined') module.exports = TC;
 /* ---------- Screen ---------- */
 const $ = id => document.getElementById(id);
 const KEY = 'turtle-club-v1';
-let S = null;
+let S = null, busy = false, W = 1365, H = 768, LAND = true;
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
 const load = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); return j && j.v === 1 ? j : null; } catch(e){ return null; } };
 const wipe = () => { try { localStorage.removeItem(KEY); } catch(e){} };
-function say(text){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/[^\w\s.,!?'’-]/g,' ')); u.rate = .9; speechSynthesis.speak(u); } catch(e){} }
+const wait = ms => new Promise(r => setTimeout(r, CALM ? 0 : ms));
+const lock = on => { busy = on; document.body.classList.toggle('busy', on); };
+function say(text){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,' ').replace(/[^\w\s.,!?'’-]/g,' ')); u.rate = .9; speechSynthesis.speak(u); } catch(e){} }
+
+/* one family of plain glyphs for every control */
+const G = {
+  food:'<path d="M12 7.300c-1.600-1.700-5.400-1.500-6.700 1.500-1.400 3.300.7 10 3.700 11.100 1.200.4 1.800-.4 3-.4s1.800.8 3 .4c3-1.100 5.100-7.800 3.700-11.100-1.300-3-5.100-3.200-6.700-1.500z"/><path d="M12.200 6.300c0-1.900 1-3.300 2.900-3.800.2 1.900-1 3.500-2.900 3.800z"/>',
+  health:'<path d="M12 2.500c3.200 4.200 6 7.600 6 11.200a6 6 0 0 1-12 0c0-3.600 2.800-7 6-11.200z"/>',
+  happy:'<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8.500 8.200a1.400 1.400 0 1 1 0 2.800 1.400 1.400 0 0 1 0-2.800zm7 0a1.400 1.400 0 1 1 0 2.800 1.400 1.400 0 0 1 0-2.800zM7 13.600h10a5.100 5.100 0 0 1-10 0z"/>',
+  safe:'<path d="M12 2l8 3v6c0 5-3.400 9.200-8 11-4.600-1.800-8-6-8-11V5l8-3z"/>',
+  warm:'<path d="M12.500 2c.6 3.400 5.500 6 5.500 11.500a6 6 0 0 1-12 0c0-2.600 1.300-4.400 2.600-5.900.3 1.600 1 2.600 2 3.100-.3-3.100.4-6.200 1.900-8.700z"/>',
+  leaf:'<path fill-rule="evenodd" d="M20.600 3.400C11 2.900 4.400 7.400 4.400 14.500c0 1.200.3 2.400.8 3.400l-2.400 2.400 1.300 1.300 2.400-2.400c1 .5 2.200.8 3.400.8 7.100 0 11.200-6.600 10.700-16.600zM8.300 16.800c2-4.300 4.800-7.100 8.600-9.200-2.900 2.900-5.200 5.800-7.200 10l-1.400-.8z"/>',
+  candy:'<circle cx="12" cy="12" r="5.300"/><path d="M6.300 12L2.200 8.200v7.600L6.300 12zm11.400 0l4.100-3.800v7.600L17.700 12z"/>',
+  bubbles:'<circle cx="9" cy="14" r="5.600"/><circle cx="17.600" cy="7.300" r="3.300"/><circle cx="18.800" cy="16.600" r="2"/>',
+  flower:'<circle cx="12" cy="5.800" r="3.500"/><circle cx="17.900" cy="10.100" r="3.500"/><circle cx="15.600" cy="17" r="3.500"/><circle cx="8.400" cy="17" r="3.500"/><circle cx="6.100" cy="10.100" r="3.500"/><circle cx="12" cy="12" r="2.600" opacity=".45" fill="#10222d"/>',
+  hammer:'<g transform="rotate(-38 12 12)"><rect x="4.500" y="3.500" width="15" height="6.500" rx="2"/><rect x="10.300" y="9" width="3.400" height="12.500" rx="1.700"/></g>',
+  egg:'<path d="M12 2.500c2.900 0 5.300 4.300 5.300 8.300a5.300 5.300 0 0 1-10.600 0c0-4 2.400-8.300 5.300-8.300z"/><path d="M3.500 16.500c1.600 3.300 4.800 4.500 8.500 4.500s6.900-1.200 8.500-4.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
+  moon:'<path d="M20.500 14.300A8.600 8.600 0 0 1 9.700 3.500a8.600 8.600 0 1 0 10.800 10.800z"/>',
+  heart:'<path d="M12 20.500s-7.300-4.500-9-9C1.600 7.900 3.700 4.500 7.100 4.500c1.900 0 3.600 1 4.900 2.700 1.300-1.700 3-2.700 4.900-2.700 3.400 0 5.500 3.400 4.100 7-1.700 4.500-9 9-9 9z"/>',
+  hearto:'<path d="M12 19.300s-6.600-4.100-8.100-8.200C2.700 8 4.400 5.500 7.100 5.500c1.900 0 3.600 1.300 4.900 3.300 1.300-2 3-3.300 4.900-3.300 2.700 0 4.400 2.500 3.200 5.600-1.500 4.100-8.100 8.200-8.100 8.200z" fill="none" stroke="currentColor" stroke-width="1.800"/>',
+  eggs:'<path d="M12 2.500c3.300 0 6 5 6 9.800a6 6 0 0 1-12 0c0-4.800 2.700-9.800 6-9.800z"/>',
+  star:'<path d="M12 2.500l2.900 6.100 6.600.8-4.900 4.600 1.300 6.600L12 17.300l-5.900 3.300 1.300-6.600L2.500 9.400l6.600-.8L12 2.500z"/>',
+  speaker:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4H4z"/><path d="M15 8.500a5 5 0 0 1 0 7M17.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>',
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${G[n]}</svg>`;
+const EM = { '🥬':'food', '💧':'health', '🎈':'happy', '🛡️':'safe', '🔥':'warm' };
+// story text arrives with little pictures in it; swap the ones we have for glyphs and drop the rest
+const tidy = t => t.replace(/^(\p{Extended_Pictographic}|️|‍)+\s*/u, '');
 
 const SP = {"mama-happy":[367,243],"mama-ok":[366,244],"mama-sad":[370,243],"mama-hide":[320,210],"papa-happy":[336,222],"papa-ok":[333,216],"papa-sad":[342,214],"papa-hide":[298,178]};
 const CARDS = 'raccoon storm hot trash kids tummy dog rainbow bugs gift crow cold flood fox ranger family'.split(' ');
 const art = n => 'art/' + n + '.webp';
+
+/* ----- the painted scene ----- */
 // a cut-out placed by its bottom-centre, in % of the painted scene
-const sp = (n, cx, base, w, cls, flip) => `<img class="sp ${cls || ''}" src="${art(n)}" alt="" style="left:${cx}%;top:${base}%;width:${w}%;--f:${flip ? -1 : 1}">`;
-function scene(){
+const sp = (n, cx, base, w, cls, flip, id) => `<img ${id ? `id="${id}"` : ''} class="sp ${cls || ''}" src="${art(n)}" alt="" style="left:${cx}%;top:${base}%;width:${w}%;--f:${flip ? -1 : 1}">`;
+let bgHome = -1, hadNest = 0;
+function setBg(home){
+  if (home === bgHome) return; bgHome = home;
+  const im = new Image(); im.src = art('scene-' + home); im.alt = 'The turtle pond';
+  const olds = [...$('bgs').children]; $('bgs').appendChild(im);
+  if (olds.length){ im.style.opacity = 0; requestAnimationFrame(() => requestAnimationFrame(() => im.style.opacity = 1)); setTimeout(() => olds.forEach(o => o.remove()), 900); }
+  $('back').style.backgroundImage = `url(${art('scene-' + home)})`;
+}
+function sprites(){
   const m = S.m, low = Math.min(m.food, m.health, m.happy, m.safe);
   const pose = low <= 1 ? 'hide' : low <= 3 ? 'sad' : low < TC.STAR ? 'ok' : 'happy', k = 19 / 367;
   const fam = S.phase === 'family';
-  let h = `<img class="bg" src="${art('scene-' + S.home)}" alt="The turtle pond">`;
-  h += sp('mama-' + pose, 20, 74, SP['mama-' + pose][0] * k, 'bob');
-  h += sp('papa-' + pose, 48, 71, SP['papa-' + pose][0] * k, 'bob2', true);
-  if (!fam && (S.nest >= 1 || S.phase === 'eggs')){
-    const full = S.nest >= 2 || S.phase === 'eggs';
-    h += sp('nest', 34, 96, full ? 22 : 13);
+  let h = sp('mama-' + pose, 20, 74, SP['mama-' + pose][0] * k, 'bob', 0, 'mama') + sp('papa-' + pose, 48, 71, SP['papa-' + pose][0] * k, 'bob2', 1, 'papa');
+  const nest = fam ? 0 : S.phase === 'eggs' ? 2 : Math.min(S.nest, 2);
+  if (nest){
+    h += sp('nest', 34, 96, nest >= 2 ? 22 : 13, nest !== hadNest ? 'pop' : '');
     if (S.phase === 'eggs'){ for (let i = 0; i < S.eggs; i++) h += sp('egg', 29.6 + i * 2.2, 87.5 - (i % 2) * 1.6, 2.7);
       if (S.warm >= 7) h += `<span class="steam" style="left:33%;top:77%">♨️</span>`; }
   }
+  hadNest = nest;
   if (fam) for (let i = 0; i < S.babies; i++) h += sp('baby-' + i, 14 + i * 11.5, 95 - (i % 2) * 4, 11, i % 2 ? 'bob' : 'bob2');
-  return h;
+  $('sprites').innerHTML = h;
 }
-/* Fit the painting to the screen. Wide screens: it covers everything and the controls float over the pond.
-   Tall screens: the sand and turtles fill the width and a glass sheet holds the controls below. */
-let LAND = true;
+/* Fit the painting to the screen. Wide screens: it covers everything, turtles kept clear of the dock.
+   Tall screens: the sand and turtles fill the width; above and below, the same painting carries on, blurred. */
 function layout(){
-  const vw = innerWidth, vh = innerHeight, st = $('stage').style, dk = $('dock').style;
+  const vw = innerWidth, vh = innerHeight, st = $('stage').style;
   LAND = vw / vh >= 1.2;
-  document.body.className = (LAND ? 'land' : 'port') + (document.body.classList.contains('night') ? ' night' : '');
+  document.body.classList.toggle('land', LAND); document.body.classList.toggle('port', !LAND);
   const clamp = (lo, v, hi) => Math.max(lo, Math.min(hi, v));
-  dk.top = dk.height = '';
-  let W, H, left, top;
+  let left, top, fade = 0;
   if (LAND){
     const s = Math.max(vw / 1365, vh / 768); W = 1365 * s; H = 768 * s;
-    const panel = $('dock').offsetWidth + 24;                     // keep the turtles clear of the control panel
-    left = clamp(vw - W, (vw - panel) / 2 - .35 * W, 0); top = vh - H;
+    const panel = $('dock').offsetWidth + 30;
+    left = clamp(vw - W, (vw - panel) / 2 - .36 * W, 0); top = vh - H;
   } else {
-    const sheet = $('dock').offsetHeight, avail = vh - sheet;
-    const s = Math.max(vw / 1365, Math.min(vw / (.52 * 1365), avail / (.70 * 768))); W = 1365 * s; H = 768 * s;
-    left = clamp(vw - W, vw / 2 - .335 * W, 0);
-    if (H >= avail + 30){ top = avail + 30 - H; }
-    else { top = 0; dk.top = (H - 30) + 'px'; }
+    const avail = vh - $('dock').offsetHeight - 10;
+    const s = Math.max(vw / 1365, Math.min(vw / (.50 * 1365), avail / (.70 * 768))); W = 1365 * s; H = 768 * s;
+    left = clamp(vw - W, vw / 2 - .34 * W, 0);
+    if (H >= avail + 40) top = avail + 40 - H; else { top = Math.min((avail - H) * .62, vh * .16); fade = top > 8 ? 70 : 0; }
   }
-  st.width = W + 'px'; st.height = H + 'px'; st.left = left + 'px'; st.top = top + 'px';
+  st.width = W + 'px'; st.height = H + 'px'; st.left = left + 'px'; st.top = top + 'px'; st.setProperty('--ft', fade + 'px');
 }
 addEventListener('resize', layout);
+// a point of the painting (in %) as a place on the screen
+const onScreen = (x, y) => { const r = $('stage').getBoundingClientRect(); return { x: Math.max(50, Math.min(innerWidth - 50, r.left + r.width * x / 100)), y: Math.max(80, r.top + r.height * y / 100) }; };
 
-function meter(k, v){
-  const [e, n] = TC.NAMES[k];
-  return `<div class="m g ${v <= 2 ? 'low' : ''}"><div class="lab"><span>${e} ${n}${v <= 2 ? ' ⚠️' : ''}</span><span>${v}</span></div>
-    <div class="bar"><div class="fill" style="width:${v * 10}%;background:var(--${k});color:var(--${k})"></div>${k === 'warm' ? '' : '<div class="star"></div>'}</div></div>`;
+/* ----- bars: a ring per need; each keeps its own element so every change can be shown ----- */
+const C = 2 * Math.PI * 20;
+let shown = {}, mkeys = '';
+const keysNow = () => ['food','health','happy','safe'].concat(S.phase === 'eggs' ? ['warm'] : []);
+const val = k => k === 'warm' ? S.warm : S.m[k];
+function buildMeters(){
+  const keys = keysNow(); mkeys = keys.join();
+  const tick = 'M' + [24 + 17 * Math.cos(.6 * 2 * Math.PI), 24 + 17 * Math.sin(.6 * 2 * Math.PI)] + 'L' + [24 + 23 * Math.cos(.6 * 2 * Math.PI), 24 + 23 * Math.sin(.6 * 2 * Math.PI)];
+  $('meters').innerHTML = keys.map(k => `<div class="m" data-k="${k}"><div class="ring"><svg viewBox="0 0 48 48"><circle class="trk" cx="24" cy="24" r="20"/><circle class="gho" cx="24" cy="24" r="20"/>
+    <circle class="val" cx="24" cy="24" r="20" stroke="var(--${k})" style="color:var(--${k})" stroke-dasharray="${C}"/>${k === 'warm' ? '' : `<path class="tick" d="${tick}"/>`}</svg><span class="gl">${ic(k)}</span></div>${TC.NAMES[k][1]}</div>`).join('');
+  shown = {}; keys.forEach(k => setMeter(k, val(k), 0));
+}
+function setMeter(k, v, d){
+  const el = $('meters').querySelector(`[data-k="${k}"]`), ring = el.querySelector('.val'), gho = el.querySelector('.gho');
+  const from = shown[k] == null ? v : shown[k]; shown[k] = v;
+  el.classList.toggle('low', v <= (k === 'warm' ? 3 : 2));
+  ring.style.strokeDashoffset = C * (1 - v / 10);
+  if (!d) return;
+  if (d < 0){ gho.style.transition = 'none'; gho.style.strokeDasharray = `2 5`; gho.setAttribute('pathLength', 100); gho.style.strokeDasharray = `${from * 10} 100`; gho.style.opacity = .9; void gho.getBoundingClientRect(); gho.style.transition = 'opacity 1s .6s'; gho.style.opacity = 0; }   // the lost part lingers, then fades
+  el.classList.remove('up','down'); void el.offsetWidth; el.classList.add(d > 0 ? 'up' : 'down');
+  const b = document.createElement('div'); b.className = 'badge'; b.textContent = (d > 0 ? '▲ +' : '▼ −') + Math.abs(d);
+  el.appendChild(b); setTimeout(() => b.remove(), 1900);
+}
+function orb(k, d, src, i){
+  const t = $('meters').querySelector(`[data-k="${k}"] .ring`).getBoundingClientRect(), dx = t.left + t.width / 2 - src.x, dy = t.top + t.height / 2 - src.y;
+  const o = document.createElement('div'); o.className = 'orb ' + (d > 0 ? 'plus' : 'minus'); o.style.background = `var(--${k})`; o.innerHTML = ic(k) + `<b>${d > 0 ? '+' : '−'}</b>`;
+  o.style.left = src.x + (i - 1) * 40 + 'px'; o.style.top = src.y + 'px'; document.body.appendChild(o);
+  const tr = (f, lift, sc) => `translate(calc(-50% + ${dx * f}px),calc(-50% + ${dy * f - lift}px)) scale(${sc})`;
+  return o.animate([{ transform: tr(0, 0, .2), opacity: 0 }, { offset: .18, transform: tr(0, 30, 1.2), opacity: 1 }, { offset: .4, transform: tr(0, 34, 1) },
+    { offset: .75, transform: tr(.6, 70, 1) }, { transform: tr(1, 0, .5), opacity: .95 }], { duration: 950, delay: i * 90, easing: 'ease-in-out', fill: 'both' }).finished.then(() => o.remove());
+}
+// show every bar that changed since it was last drawn; with a source point, tokens fly from there to the bar first
+async function meters(src){
+  if (keysNow().join() !== mkeys) buildMeters();
+  const ch = keysNow().map(k => [k, val(k) - shown[k]]).filter(c => c[1]);
+  if (CALM || !ch.length){ ch.forEach(c => setMeter(c[0], val(c[0]), c[1])); return; }
+  await Promise.all(ch.map(async ([k, d], n) => {
+    await wait(n * 520);
+    if (src) await Promise.all([...Array(Math.min(3, Math.abs(d)))].map((_, i) => orb(k, d, src, i)));
+    setMeter(k, val(k), d);
+  }));
+  await wait(900);
+}
+
+/* ----- little plays for each activity ----- */
+const mv = (dx, dy, more = '') => `translate(calc(-50% + ${dx * W / 100}px),calc(-50% + ${dy * H / 100}px)) ${more}`;
+function prop(txt, x, y, size = 5){ const d = document.createElement('span'); d.className = 'prop'; d.textContent = txt; d.style.cssText = `left:${x}%;top:${y}%;font-size:${W * size / 100}px`; $('fx').appendChild(d); return d; }
+function dot(x, y, size, color){ const d = document.createElement('i'); d.className = 'dot'; d.style.cssText = `left:${x}%;top:${y}%;width:${W * size / 100}px;height:${W * size / 100}px;background:${color}`; $('fx').appendChild(d); return d; }
+const puff = (txt, x, y, dx, dy, delay = 0, dur = 800, size = 3.5) => prop(txt, x, y, size).animate([{ transform: mv(0, 0, 'scale(.3)'), opacity: 0 }, { offset: .25, transform: mv(dx * .3, dy * .3, 'scale(1.1)'), opacity: 1 }, { transform: mv(dx, dy, 'scale(.8)'), opacity: 0 }], { duration: dur, delay, fill: 'both', easing: 'ease-out' });
+// move a turtle: frames of {o, x, y (in % of its own size), r (deg), f (facing: 1 right, -1 left)}
+function turtle(id, frames, dur){
+  const el = $(id); if (!el) return; const face = +el.style.getPropertyValue('--f');
+  return el.animate(frames.map(q => ({ offset: q.o, easing: 'ease-in-out', transform: `translate(calc(-50% + ${q.x || 0}%),calc(-100% + ${q.y || 0}%)) rotate(${q.r || 0}deg) scaleX(${q.f || face})` })), { duration: dur });
+}
+const munch = (id, dir, dur) => turtle(id, [{ o: 0 }, { o: .15, x: 20 * dir }, ...[.25, .4, .55, .7, .85].flatMap(o => [{ o, x: 20 * dir, y: 5, r: 9 * dir }, { o: o + .07, x: 20 * dir }]), { o: 1 }], dur);
+const hop = (id, n = 2, dur = 700) => turtle(id, [{ o: 0 }, ...[...Array(n)].flatMap((_, i) => [{ o: (i + .5) / n, y: -16 }, { o: (i + 1) / n }])], dur);
+async function feed(items){
+  const food = items.map((e, i) => prop(e, 34 + (i - (items.length - 1) / 2) * 4.2, 66, 5.5));
+  food.forEach((f, i) => f.animate([{ transform: mv(0, -50), opacity: 0 }, { offset: .7, transform: mv(0, 0), opacity: 1 }, { offset: .85, transform: mv(0, -4) }, { transform: mv(0, 0) }], { duration: 550, delay: i * 100, fill: 'backwards', easing: 'ease-in' }));
+  await wait(600);
+  munch('mama', 1, 1500); munch('papa', -1, 1500);
+  food.forEach((f, i) => f.animate([{ transform: mv(0, 0, 'scale(1)') }, { transform: mv(0, 0, 'scale(.72)') }, { transform: mv(0, 0, 'scale(.45)') }, { transform: mv(0, 0, 'scale(0)') }], { duration: 1300, delay: 200 + i * 60, fill: 'both', easing: 'steps(3, end)' }));
+  for (let i = 0; i < 6; i++) puff('✨', 30 + Math.random() * 8, 64, (Math.random() - .5) * 8, -8, 350 + i * 180, 600, 2);
+  await wait(1550);
+}
+const PLAY = {
+  greens: () => feed(['🥬','🥬']),
+  async berry(){ await feed(['🍬','🍭','🍬']);
+    puff('💖', 27, 50, 0, -9, 0, 900); puff('💖', 43, 49, 0, -9, 120, 900);
+    turtle('mama', [{ o: 0 }, { o: .25, r: -7 }, { o: .5, r: 7 }, { o: .75, r: -5 }, { o: 1 }], 900); turtle('papa', [{ o: 0 }, { o: .25, r: 7 }, { o: .5, r: -7 }, { o: .75, r: 5 }, { o: 1 }], 900);
+    puff('💫', 27, 48, 2, -5, 500, 700, 3); puff('💫', 43, 47, -2, -5, 600, 700, 3); await wait(1100); },
+  async clean(){
+    const s = prop('🧽', 60, 52, 6);
+    s.animate([[0, 0], [22, -3], [4, 6], [26, 9], [8, 14], [24, 17]].map(([x, y], i) => ({ transform: mv(x, y, `rotate(${i % 2 ? 18 : -18}deg)`) })), { duration: 1500, fill: 'both', easing: 'ease-in-out' });
+    for (let i = 0; i < 10; i++) puff('🫧', 60 + Math.random() * 26, 52 + Math.random() * 16, (Math.random() - .5) * 5, -10, i * 140, 900, 3);
+    await wait(1500); s.remove();
+    for (let i = 0; i < 5; i++) puff('✨', 60 + i * 6, 54 + (i % 2) * 9, 0, -3, i * 90, 700, 4);
+    hop('mama'); hop('papa'); await wait(800); },
+  async meadow(){
+    const away = (id, far, back) => turtle(id, [{ o: 0, f: -1 }, { o: .1, f: -1, y: -6 }, { o: .3, x: -far, f: -1 }, { o: .68, x: -far, f: 1 }, { o: .9, x: 0, y: -6, f: 1 }, { o: 1, f: back }], 2600);
+    away('mama', 260, 1); away('papa', 430, -1);
+    for (let i = 0; i < 3; i++) prop('🦋', 2, 46 + i * 9, 4).animate([{ transform: mv(-8, 0), opacity: 0 }, { offset: .2, transform: mv(8, -6), opacity: 1 }, { offset: .5, transform: mv(26, 3) }, { offset: .8, transform: mv(46, -7), opacity: 1 }, { transform: mv(62, -14), opacity: 0 }], { duration: 2300, delay: 300 + i * 220, fill: 'both' });
+    [[6, 62], [12, 70], [3, 76], [16, 60]].forEach(([x, y], i) => puff('🌼', x, y, 0, -4, 700 + i * 150, 1300, 4));
+    await wait(2500);
+    puff('🌼', 24, 52, 0, -6, 0, 900, 4.5); puff('🌸', 44, 50, 0, -6, 100, 900, 4.5); hop('mama'); hop('papa'); await wait(800); },
+  async build(){
+    if (bgHome >= 4 && S.home >= 4){                               // home is finished: stand guard
+      const sh = prop('🛡️', 34, 52, 16); sh.animate([{ transform: mv(0, 0, 'scale(.2)'), opacity: 0 }, { offset: .3, transform: mv(0, 0, 'scale(1.15)'), opacity: 1 }, { offset: .75, transform: mv(0, 0, 'scale(1)'), opacity: 1 }, { transform: mv(0, 0, 'scale(1.5)'), opacity: 0 }], { duration: 1400, fill: 'both' });
+      hop('mama'); hop('papa'); return wait(1400); }
+    const fence = S.home === 2 || S.home === 4, x = fence ? 46 : 29, y = fence ? 31 : 35;
+    const h = prop('🔨', x + 3, y - 4, 8);
+    h.animate([...Array(9)].map((_, i) => ({ transform: mv(fence ? (i >> 1) * 5 - 8 : 0, 0, `rotate(${i % 2 ? 25 : -45}deg)`) })), { duration: 1500, fill: 'both', easing: 'ease-in' });
+    for (let i = 0; i < 4; i++){ puff('💥', x + (fence ? i * 5 - 8 : 0), y + 3, 0, -2, 160 + i * 375, 300, 4); puff('💨', x + (fence ? i * 5 - 8 : -3), y + 5, -4, -3, 200 + i * 375, 600, 3); }
+    await wait(800); setBg(S.home); await wait(800); h.remove();
+    for (let i = 0; i < 5; i++) puff('✨', x - 8 + i * 4, y - 2 + (i % 2) * 6, 0, -4, i * 80, 800, 4);
+    hop('mama'); hop('papa'); await wait(800); },
+  async nest(){
+    if (S.phase === 'eggs'){                                       // warm the eggs
+      const g = dot(33, 86, 26, 'radial-gradient(circle,rgba(255,190,90,.85),rgba(255,140,60,.35) 45%,transparent 70%)');
+      g.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { offset: .3, transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { offset: .6, transform: 'translate(-50%,-50%) scale(.8)', opacity: .8 }, { offset: .8, transform: 'translate(-50%,-50%) scale(1.05)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.2)', opacity: 0 }], { duration: 1700, fill: 'both' });
+      for (let i = 0; i < 5; i++) puff('♨️', 29 + i * 2.2, 82, 0, -9, 200 + i * 220, 900, 3.5);
+      return wait(1700); }
+    const p = prop('⛏️', 37, 82, 8);
+    p.animate([...Array(9)].map((_, i) => ({ transform: mv(0, 0, `rotate(${i % 2 ? 20 : -40}deg)`) })), { duration: 1400, fill: 'both', easing: 'ease-in' });
+    for (let i = 0; i < 14; i++){ const d = dot(34, 88, .9 + Math.random(), '#e3bd77'); const dx = (Math.random() - .5) * 22;
+      d.animate([{ transform: mv(0, 0), opacity: 1 }, { offset: .5, transform: mv(dx * .6, -9 - Math.random() * 6), opacity: 1 }, { transform: mv(dx, 2), opacity: 0 }], { duration: 650, delay: 120 + i * 85, fill: 'both', easing: 'ease-out' }); }
+    await wait(1450); },
+};
+const SRC = { clean: [70, 56], build: [30, 40], nest: [34, 84] };
+function caption(text){ const c = $('cap'), p = onScreen(34, 30); c.textContent = text; c.style.left = p.x + 'px'; c.classList.add('show'); }
+async function doAction(a, btn){
+  if (busy) return; const chips = TC.act(S, a.id); if (!chips) return;
+  lock(true); save(); btn.classList.add('on'); hands();
+  const extra = chips.filter(c => /^(🏠|🏖️)/.test(c)).map(c => c.replace(/^\S+\s/, ''));
+  caption(extra[0] || a.n);
+  if (!CALM){ $('fx').innerHTML = ''; await PLAY[a.id](); }
+  $('fx').innerHTML = ''; setBg(S.home); sprites();
+  await meters(onScreen(...(SRC[a.id] || [34, 58])));
+  $('cap').classList.remove('show'); lock(false); render();
+}
+
+/* ----- the controls ----- */
+const AIC = a => ({ greens:'leaf', berry:'candy', clean:'bubbles', meadow:'flower', build: S.home >= 4 ? 'safe' : 'hammer', nest: S.phase === 'eggs' ? 'warm' : 'egg' })[a.id];
+const ALB = a => ({ greens:'Greens', berry:'Candy', clean:'Clean', meadow:'Meadow', build: S.home >= 4 ? 'Guard' : 'Build', nest: S.phase === 'eggs' ? 'Warm' : 'Nest' })[a.id];
+function hands(){
+  let h = ''; for (let i = 0; i < S.maxActs; i++) h += `<i class="${i < S.acts ? '' : 'used'}"></i>`;
+  $('hands').innerHTML = h; $('hands').setAttribute('aria-label', S.acts + ' helping hands left');
+  const s = $('sleep'); if (s) s.classList.toggle('go', S.acts === 0);
 }
 function render(){
-  $('brand').innerHTML = `<span><small>JACK'S GAMES</small>Turtle Club</span><span class="day">Day ${S.day}</span>`;
-  if (S.phase === 'care'){ let g = ''; for (let i = 0; i < TC.HEARTS; i++) g += `<span class="h ${i < S.hearts ? 'on' : ''}">💗</span>`;
-    $('goal').innerHTML = g + `<span class="t">${S.hearts} of ${TC.HEARTS}</span>`; }
-  else if (S.phase === 'family') $('goal').innerHTML = '⭐'.repeat(S.babies) + '<span class="t">Happy family!</span>';
-  else $('goal').innerHTML = '🥚'.repeat(S.eggs) + `<span class="t">${S.hatch} good ${S.hatch === 1 ? 'night' : 'nights'} to go</span>`;
-  $('stage').innerHTML = scene();
-  $('back').style.backgroundImage = `url(${art('scene-' + S.home)})`;
-  const keys = ['food','health','happy','safe'].concat(S.phase === 'eggs' ? ['warm'] : []);
-  $('meters').style.setProperty('--mc', innerWidth < 520 ? (keys.length > 4 ? 3 : 2) : keys.length);
-  $('meters').innerHTML = keys.map(k => meter(k, k === 'warm' ? S.warm : S.m[k])).join('');
-  if (S.phase === 'family'){ $('acts').innerHTML = '';
-    $('foot').innerHTML = `Your turtle family is happy and safe. <button class="sleep" id="again">🔁 Play again</button>`;
-    $('again').onclick = start; return layout(); }
-  let hd = '<span>Helping hands</span>'; for (let i = 0; i < S.maxActs; i++) hd += `<span class="dot ${i < S.acts ? '' : 'used'}">🖐️</span>`;
-  $('foot').innerHTML = hd + `<button class="sleep ${S.acts === 0 ? 'go' : ''}" id="sleep">🌙 Bedtime</button>`;
-  $('sleep').onclick = bedtime;
-  $('acts').innerHTML = TC.actionsFor(S).map(a => `<button class="a" data-id="${a.id}" ${a.locked || S.acts <= 0 ? 'disabled' : ''}>
-    <span class="e">${a.e}</span><span class="n">${a.n}</span><span class="fx">${a.note || TC.fxHint(a.fx)}</span></button>`).join('');
-  document.querySelectorAll('.a').forEach(b => b.onclick = () => {
-    const chips = TC.act(S, b.dataset.id); if (!chips) return;
-    save(); render();
-    const r = $('stage').getBoundingClientRect(), f = document.createElement('div'); f.className = 'float g'; f.textContent = chips.join('   ');
-    f.style.left = Math.max(innerWidth * .28, Math.min(innerWidth * .72, r.left + r.width * .34)) + 'px'; f.style.top = Math.max(70, r.top + r.height * .40) + 'px';
-    document.body.appendChild(f); setTimeout(() => f.remove(), 1900);
-  });
+  $('brand').innerHTML = `<small>TURTLE CLUB</small><b>Day ${S.day}</b>`;
+  if (S.phase === 'care'){ let g = ''; for (let i = 0; i < TC.HEARTS; i++) g += i < S.hearts ? `<span class="on">${ic('heart')}</span>` : `<span class="off">${ic('hearto')}</span>`;
+    $('goal').innerHTML = `<div class="row">${g}</div><small>${S.hearts} of ${TC.HEARTS} love hearts</small>`; }
+  else if (S.phase === 'family') $('goal').innerHTML = `<div class="row" style="color:#ffd95a">${ic('star').repeat(S.babies)}</div><small>Happy family</small>`;
+  else $('goal').innerHTML = `<div class="row">${ic('eggs').repeat(S.eggs)}</div><small>${S.hatch} good ${S.hatch === 1 ? 'night' : 'nights'} to go</small>`;
+  setBg(S.home); sprites();
+  if (keysNow().join() !== mkeys) buildMeters();
+  if (S.phase === 'family'){ $('hands').innerHTML = ''; $('acts').innerHTML = `<button class="a go" id="again" style="animation:none;width:auto;padding:0 calc(var(--u)*1.6)">Play again</button>`; $('again').onclick = start; return layout(); }
+  const list = TC.actionsFor(S);
+  $('acts').innerHTML = list.map(a => `<button class="a" data-id="${a.id}" aria-label="${a.n}" ${a.locked || S.acts <= 0 ? 'disabled' : ''}>${ic(AIC(a))}${ALB(a)}</button>`).join('')
+    + `<span class="sep"></span><button class="a" id="sleep">${ic('moon')}Bedtime</button>`;
+  document.querySelectorAll('.a[data-id]').forEach(b => b.onclick = () => doAction(list.find(a => a.id === b.dataset.id), b));
+  $('sleep').onclick = bedtime; hands();
   layout();
 }
 
-/* cards: {e | img, h, p:[...], chips:[...], choices:[{e,l,h,fn}], ok, fn} */
+/* pop-ups: {img, cut, h, p:[...], chips:[...], choices:[{l,h,fn}], ok, fn} */
+const chip = c => { const m = c.match(/^(\S+) (\S+) ([+−])(\d+)$/); return m && EM[m[1]] ? `<span class="chip" style="color:var(--${EM[m[1]]})">${ic(EM[m[1]])}<span style="color:#fff">${m[3] === '+' ? '▲ +' : '▼ −'}${m[4]}</span></span>` : `<span class="chip">${tidy(c)}</span>`; };
 function card(c){
   const read = [c.h].concat(c.p || []).join('. '), wide = LAND && c.img && !c.cut;
-  let h = `<button class="say" aria-label="Read to me">🔊</button>`;
+  let h = `<button class="say" aria-label="Read to me">${ic('speaker')}</button>`;
   if (c.img) h += `<img class="pic ${c.cut ? 'cut' : ''}" src="${art(c.img)}" alt="">`;
-  h += `<div class="txt">${c.img ? '' : `<div class="big">${c.e}</div>`}<h2>${c.h}</h2>`;
+  h += `<div class="txt"><h2>${c.h}</h2>`;
   (c.p || []).forEach(t => h += `<p>${t}</p>`);
-  if (c.chips && c.chips.length) h += `<div class="chips">${c.chips.map(x => `<span class="chip">${x}</span>`).join('')}</div>`;
+  if (c.chips && c.chips.length) h += `<div class="chips">${c.chips.map(chip).join('')}</div>`;
   h += '<div class="choices">';
-  if (c.choices) c.choices.forEach((ch, i) => h += `<button class="c" data-i="${i}"><span class="e">${ch.e}</span><div><b>${ch.l}</b>${ch.h ? `<span>${ch.h}</span>` : ''}</div></button>`);
-  else h += `<button class="c ok" data-i="-1">${c.ok || 'OK'}</button>`;
+  if (c.choices) c.choices.forEach((ch, i) => h += `<button class="c ${ch.alt ? 'alt' : ''}" data-i="${i}">${ch.l}${ch.h ? `<small>${ch.h}</small>` : ''}</button>`);
+  else h += `<button class="c" data-i="-1">${c.ok || 'OK'}</button>`;
   $('card').className = 'card' + (wide ? ' wide' : '');
   $('card').innerHTML = h + '</div></div>'; $('ov').classList.remove('show'); void $('ov').offsetWidth; $('ov').classList.add('show');
   $('card').querySelector('.say').onclick = () => say(read);
   $('card').querySelectorAll('.c').forEach(b => b.onclick = () => { const i = +b.dataset.i; $('ov').classList.remove('show'); (i < 0 ? c.fn : c.choices[i].fn)(); });
 }
 function bedtime(){
+  if (busy) return;
   const before = S.phase, lines = TC.night(S); save();
   document.body.classList.add('night');
-  const wake = fn => () => { document.body.classList.remove('night'); fn(); };
-  if (S.phase === 'family') return card({ img:'hatch', cut:1, h:'The eggs are hatching!', p:lines.map(l => l[0] + ' ' + l[1]), ok:'See the babies!', fn:wake(family) });
-  card({ img: lines.some(l => l[0] === '🧑‍⚕️') ? 'card-ranger' : null, e: before === 'care' && S.phase === 'eggs' ? '🥚' : '🌙', h:'Good night, turtles', p:lines.map(l => l[0] + ' ' + l[1]), ok:'☀️ Wake up', fn:wake(morning) });
-  render();
+  const text = lines.map(l => l[1]);
+  if (S.phase === 'family') return card({ img:'hatch', cut:1, h:'The eggs are hatching!', p:text, ok:'See the babies', fn(){ document.body.classList.remove('night'); family(); } });
+  const pic = lines.some(l => l[0] === '🧑‍⚕️') ? { img:'card-ranger' } : before === 'care' && S.phase === 'eggs' ? { img:'egg', cut:1 } : {};
+  card(Object.assign(pic, { h:'Good night, turtles', p:text, ok:'Wake up', fn: morning }));
 }
-function morning(){
-  const ev = TC.pickEvent(S); save(); render();
+async function morning(){
+  document.body.classList.remove('night'); lock(true);
+  render(); await meters();                                        // the night's wear shows on the bars
+  lock(false);
+  const ev = TC.pickEvent(S); save();
   if (!ev) return;
-  card({ img:'card-' + ev.id, h:ev.t, p: ev.c.length > 1 ? ['What will you do?'] : [], choices: ev.c.map((c, i) => ({ e:c.e, l:c.l, h:c.h, fn(){
-    const r = TC.choose(S, ev, i); save(); render();
-    card({ e:c.e, h:r.t, chips:r.chips, ok:'OK', fn(){} });
+  card({ img:'card-' + ev.id, h:ev.t, p: ev.c.length > 1 ? ['What will you do?'] : [], choices: ev.c.map((c, i) => ({ l:c.l, h:c.h, fn(){
+    const r = TC.choose(S, ev, i); save();
+    card({ img:'card-' + ev.id, h:r.t, chips:r.chips, ok:'OK', async fn(){ lock(true); render(); await meters(onScreen(34, 50)); lock(false); render(); } });
   }})) });
 }
 function family(){
@@ -416,19 +585,19 @@ function family(){
   for (let i = 0; i < 40; i++){ const d = document.createElement('div'); d.className = 'conf'; d.textContent = ['🎉','⭐','💗','🐢','🌸'][i % 5];
     d.style.left = Math.random() * 100 + 'vw'; d.style.animationDuration = 2.5 + Math.random() * 3 + 's'; d.style.animationDelay = Math.random() * 1.5 + 's';
     document.body.appendChild(d); setTimeout(() => d.remove(), 7500); }
-  card({ img:'card-family', h:'A happy turtle family!', p:[`<span class="stars">${'⭐'.repeat(n)}${'☆'.repeat(4 - n)}</span>`,
+  card({ img:'card-family', h:'A happy turtle family!', p:[`<span class="stars">${ic('star').repeat(n)}${`<span class="off">${ic('star')}</span>`.repeat(4 - n)}</span>`,
     `${n} baby ${n === 1 ? 'turtle' : 'turtles'} hatched in ${days} days.`, n === 4 ? 'Every egg hatched. You are a Turtle Club hero!' : 'Can you help all 4 eggs hatch next time?'],
-    choices:[{ e:'👀', l:'Look at my family', fn(){} }, { e:'🔁', l:'Play again', fn:start }] });
+    choices:[{ l:'Look at my family', fn(){} }, { l:'Play again', alt:1, fn:start }] });
 }
-function start(){ wipe(); S = TC.newGame(); save(); render();
-  card({ img:'jack', cut:1, h:'Welcome to Turtle Club!', p:['Two turtles need your help.','You have 3 helping hands each day. Then it is bedtime.','Get all four bars to the star line to earn a love heart.','Earn 5 hearts and dig a nest. Then the eggs will come!'], ok:'Let\'s go!', fn(){} }); }
+function start(){ wipe(); S = TC.newGame(); save(); mkeys = ''; hadNest = 0; render();
+  card({ img:'jack', cut:1, h:'Welcome to Turtle Club!', p:['Two turtles need your help.','You get 3 helping hands each day. Then it is bedtime.','Fill every ring past its mark to earn a love heart.','Earn 5 hearts and dig a nest. Then the eggs will come!'], ok:'Let\'s go', fn(){} }); }
 
 [0,1,2,3,4].map(i => 'scene-' + i).concat(Object.keys(SP), ['nest','egg','hatch','baby-0','baby-1','baby-2','baby-3'], CARDS.map(c => 'card-' + c)).forEach(n => { new Image().src = art(n); });
-layout();
+document.body.classList.add('land'); layout();
 S = load();
-if (S && S.phase === 'family') { render(); family(); }
-else if (S) { render();
-  card({ e:'🐢', h:'Welcome back!', p:['Your turtles missed you. It is day ' + S.day + '.'], choices:[{ e:'▶️', l:'Keep playing', fn(){} }, { e:'🔁', l:'Start over', fn:start }] }); }
+if (S && S.phase === 'family') { hadNest = 0; render(); family(); }
+else if (S) { hadNest = S.phase === 'eggs' ? 2 : Math.min(S.nest, 2); render();
+  card({ img:'mama-happy', cut:1, h:'Welcome back!', p:['Your turtles missed you. It is day ' + S.day + '.'], choices:[{ l:'Keep playing', fn(){} }, { l:'Start over', alt:1, fn:start }] }); }
 else start();
 try{ if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 </script>
