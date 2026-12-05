@@ -149,12 +149,12 @@ body.land #goal{right:calc(var(--u)*10 + env(safe-area-inset-right,0px))}
 const TC = (() => {
   const clamp = v => Math.max(0, Math.min(10, v));
   const NAMES = { food:['🥬','Tummy'], health:['💧','Health'], happy:['🎈','Happy'], safe:['🛡️','Safe'], warm:['🔥','Warm'] };
-  const HOMES = ['No home yet','Log hide','Log hide + fence','Rock cave + fence','Rock cave + strong fence'];
-  const STAR = 6, HEARTS = 5, NEST = 2, EGGS = 4, HATCH = 5;
+  const HOMES = ['No home yet','Log hide','Log hide + fence','Rock cave + fence','Rock cave + strong fence','Turtle mansion'], TOP = HOMES.length - 1;
+  const STAR = 6, HEARTS = 5, NEST = 2, EGGS = 4, HATCH = 5, GROW = 4;
 
   function newGame(){
     return { v:1, day:1, phase:'care', m:{food:6,health:6,happy:6,safe:5}, warm:0, hearts:0, home:0, nest:0,
-             eggs:0, hatch:0, babies:0, acts:3, maxActs:3, treats:0, sweet:false, last:null };
+             eggs:0, hatch:0, babies:0, grow:0, lesson:false, acts:3, maxActs:3, treats:0, sweet:false, last:null };
   }
   // change meters; returns chips like "🥬 Tummy +3"
   function apply(s, d){
@@ -179,9 +179,10 @@ const TC = (() => {
   function actionsFor(s){
     return ACTIONS.map(a => {
       const b = Object.assign({}, a, { locked:false });
-      if (a.id === 'build' && s.home >= 4) { b.n = 'Guard home'; b.e = '🛡️'; }
+      if (a.id === 'build' && s.home >= TOP) { b.n = 'Guard home'; b.e = '🛡️'; }
       if (a.id === 'nest'){
         if (s.phase === 'eggs') { b.n = 'Warm eggs'; b.e = '🔥'; b.fx = {warm:4}; }
+        else if (s.phase === 'babies') { b.n = 'Swim lesson'; b.e = '🏊'; b.fx = {happy:3, food:-1}; }
         else if (s.nest >= NEST) { b.n = 'Nest ready'; b.e = '✅'; b.locked = true; b.note = 'Fill the hearts!'; }
         else if (s.hearts < 3) { b.locked = true; b.note = 'Needs 3 hearts'; }
         else b.note = 'Step ' + (s.nest + 1) + ' of ' + NEST;
@@ -195,7 +196,8 @@ const TC = (() => {
     s.acts--;
     const chips = apply(s, a.fx);
     if (id === 'berry') s.treats++;
-    if (id === 'build' && s.home < 4) { s.home++; chips.push('🏠 ' + HOMES[s.home]); }
+    if (id === 'nest' && s.phase === 'babies') s.lesson = true;
+    if (id === 'build' && s.home < TOP) { s.home++; chips.push('🏠 ' + HOMES[s.home]); }
     if (id === 'nest' && s.phase === 'care') { s.nest++; chips.push(s.nest >= NEST ? '🏖️ Nest is ready!' : '🏖️ Digging…'); }
     return chips;
   }
@@ -254,13 +256,31 @@ const TC = (() => {
     { id:'fox', egg:1, e:'🦊', t:'Fox tracks near the nest!', c:[
       { e:'🔨', l:'Fix the fence', h:'Uses 1 helping hand', cost:1, run:() => ({t:'Strong fence. No fox tonight.', d:{safe:3}}) },
       { e:'🤷', l:'Do nothing', h:'Risky!', run:() => ({t:'The fox came close. The turtles are worried.', d:{safe:-4}}) } ] },
+    // baby days only
+    { id:'wander', baby:1, e:'🦋', t:'A baby turtle is wandering off after a butterfly!', c:[
+      { e:'🏃', l:'Go and get the baby', h:'Uses 1 helping hand', cost:1, run:() => ({t:'You carried the baby home. Safe and sound.', d:{safe:1}}) },
+      { e:'📣', l:'Call the baby back', h:'Risky!', run:(s,r) => r() < .5 ? {t:'The baby heard you and came right back!', d:{happy:1}} : {t:'The baby got lost for a while. Everyone was worried.', d:{safe:-3, happy:-1}} } ] },
+    { id:'flip', baby:1, e:'🙃', t:'A baby turtle flipped onto its back!', c:[
+      { e:'🤲', l:'Gently flip it over', h:'Uses 1 helping hand', cost:1, run:() => ({t:'Back on its feet. The baby gave a happy wiggle.', d:{happy:1, health:1}}) },
+      { e:'🤷', l:'Wait and see', h:'Risky!', run:() => ({t:'The baby wiggled for a long time. Now it is very tired.', d:{health:-2, happy:-1}}) } ] },
+    { id:'heron', baby:1, e:'🐦', t:'A heron is watching the babies.', c:[
+      { e:'🏠', l:'Hide the babies inside', h:'Safe, but boring', run:s => s.home >= 1 ? {t:'The babies hid in the home until it flew off.', d:{safe:1, happy:-1}} : {t:'There is no home to hide in! The babies were scared.', d:{safe:-2, happy:-2}} },
+      { e:'🧍', l:'Stand guard', h:'Uses 1 helping hand', cost:1, run:() => ({t:'You stood close. The heron flew away.', d:{safe:2}}) },
+      { e:'🤷', l:'Do nothing', h:'Risky!', run:() => ({t:'The heron came very close. The babies are frightened.', d:{safe:-4}}) } ] },
+    { id:'picky', baby:1, e:'🥬', t:'A baby turtle will not eat its greens.', c:[
+      { e:'🥬', l:'Try again gently', h:'Uses 1 helping hand', cost:1, run:() => ({t:'One little bite... then another. All gone!', d:{food:2, health:1}}) },
+      { e:'🍬', l:'Give candy instead', h:'Yummy, but…', run:() => ({t:'The baby ate the candy. Its tummy does not feel good.', d:{food:1, happy:1, health:-2}}) } ] },
+    { id:'swim', baby:1, e:'💦', t:'A baby turtle is scared of the water.', c:[
+      { e:'🏊', l:'Swim next to the baby', h:'Uses 1 helping hand', cost:1, run:s => { s.lesson = true; return {t:'With papa close by, the baby paddled all the way across!', d:{happy:2}}; } },
+      { e:'👋', l:'Push the baby in', h:'Risky!', run:() => ({t:'Splash! The baby was frightened and climbed right out.', d:{happy:-3, safe:-1}}) } ] },
   ];
   function pickEvent(s, r = Math.random){
     if (s.day < 2 || r() > .7) return null;
-    let pool = EVENTS.filter(ev => ev.id !== s.last && (!ev.when || ev.when(s)) && (!ev.egg || s.phase === 'eggs'));
+    let pool = EVENTS.filter(ev => ev.id !== s.last && (!ev.when || ev.when(s)) && (!ev.egg || s.phase === 'eggs') && (!ev.baby || s.phase === 'babies'));
     const tum = pool.find(ev => ev.id === 'tummy'); if (tum) return (s.last = 'tummy', tum);
     if (s.phase === 'eggs' && r() < .6) pool = pool.filter(ev => ev.egg);
-    else { const lucky = r() < .25; pool = pool.filter(ev => !ev.egg && !!ev.lucky === lucky); }
+    else if (s.phase === 'babies' && r() < .6) pool = pool.filter(ev => ev.baby);
+    else { const lucky = r() < .25; pool = pool.filter(ev => !ev.egg && !ev.baby && !!ev.lucky === lucky); }
     const ev = pool[Math.floor(r() * pool.length)]; s.last = ev.id; return ev;
   }
   function choose(s, ev, i, r = Math.random){
@@ -283,11 +303,18 @@ const TC = (() => {
     } else if (s.phase === 'eggs'){
       if (s.warm >= 4 && m.safe >= 4 && m.food >= 3) { s.hatch--; L.push(['🥚', s.hatch > 0 ? 'The eggs are growing! ' + s.hatch + ' more good ' + (s.hatch === 1 ? 'night' : 'nights') + '.' : 'Crack… crack… the eggs are hatching!']); }
       else L.push(['⏳','The eggs did not grow tonight. They need ' + (s.warm < 4 ? 'a warmer nest' : m.safe < 4 ? 'a safer home' : 'a well-fed mama') + '.']);
-      if (s.hatch <= 0) { s.phase = 'family'; s.babies = s.eggs; return L; }
-      s.warm = clamp(s.warm - 2);
-      if (s.warm === 0) { L.push(['🥶', loseEgg(s)]); s.warm = 4; }
+      if (s.hatch <= 0) { s.phase = 'babies'; s.babies = s.eggs; s.grow = 0; s.lesson = false; s.nest = 0; }
+      else { s.warm = clamp(s.warm - 2);
+        if (s.warm === 0) { L.push(['🥶', loseEgg(s)]); s.warm = 4; } }
+    } else if (s.phase === 'babies'){
+      const ok = all.every(k => m[k] >= STAR);
+      if (ok && s.lesson) { s.grow = (s.grow || 0) + 1; L.push(['🌱', s.grow >= GROW ? 'The babies are all grown up!' : 'Well fed, safe, happy and a swim lesson. The babies grew bigger!']); }
+      else if (!s.lesson) L.push(['💦','The babies did not grow today. They need a swim lesson every day.']);
+      else L.push(['⭐','The babies did not grow today. ' + all.filter(k => m[k] < STAR).map(k => NAMES[k][1]).join(' and ') + ' did not reach the mark.']);
+      s.lesson = false;
+      if (s.grow >= GROW) { s.phase = 'family'; return L; }
     }
-    m.food = clamp(m.food - 2); m.happy = clamp(m.happy - 2); m.health = clamp(m.health - 1);
+    m.food = clamp(m.food - (s.phase === 'babies' ? 2 : 2)); m.happy = clamp(m.happy - (s.home >= TOP ? 1 : 2)); m.health = clamp(m.health - 1);
     if (s.home < 2) m.safe = clamp(m.safe - 1);
     if (m.food <= 2) { m.health = clamp(m.health - 1); L.push(['🥬','Hungry tummies make turtles feel weak.']); }
     if (m.health <= 2) { m.happy = clamp(m.happy - 1); L.push(['💧','Feeling sick makes turtles sad.']); }
@@ -299,7 +326,7 @@ const TC = (() => {
     s.day++; s.acts = s.maxActs;
     return L;
   }
-  return { newGame, actionsFor, act, pickEvent, choose, night, fxHint, NAMES, HOMES, STAR, HEARTS, NEST, HATCH };
+  return { newGame, actionsFor, act, pickEvent, choose, night, fxHint, NAMES, HOMES, TOP, STAR, HEARTS, NEST, HATCH, GROW };
 })();
 if (typeof module !== 'undefined') module.exports = TC;
 </script>
@@ -335,6 +362,8 @@ const G = {
   hearto:'<path d="M12 19.300s-6.600-4.100-8.100-8.200C2.700 8 4.400 5.500 7.100 5.500c1.900 0 3.600 1.300 4.900 3.300 1.300-2 3-3.300 4.900-3.300 2.700 0 4.400 2.500 3.200 5.600-1.500 4.100-8.100 8.200-8.100 8.200z" fill="none" stroke="currentColor" stroke-width="1.800"/>',
   eggs:'<path d="M12 2.500c3.300 0 6 5 6 9.800a6 6 0 0 1-12 0c0-4.800 2.700-9.800 6-9.800z"/>',
   star:'<path d="M12 2.500l2.900 6.100 6.600.8-4.900 4.600 1.300 6.600L12 17.300l-5.900 3.300 1.300-6.600L2.500 9.400l6.600-.8L12 2.500z"/>',
+  swim:'<path d="M2.500 9.500c2.400-2.600 4.700-2.600 7.100 0s4.700 2.600 7.100 0c1.600-1.700 3.200-2.300 4.800-1.700M2.500 16c2.400-2.600 4.700-2.600 7.100 0s4.700 2.600 7.100 0c1.600-1.700 3.200-2.300 4.800-1.700" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/>',
+  sprout:'<path d="M11 21v-7.500C7 13.500 4 10.500 4 6.500c4 0 7 2 8 5.200C12.700 7.500 15.800 5 20 5c0 4.500-3 7.800-7 8.300V21h-2z"/>',
   speaker:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4H4z"/><path d="M15 8.500a5 5 0 0 1 0 7M17.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${G[n]}</svg>`;
@@ -343,7 +372,7 @@ const EM = { '🥬':'food', '💧':'health', '🎈':'happy', '🛡️':'safe', '
 const tidy = t => t.replace(/^(\p{Extended_Pictographic}|️|‍)+\s*/u, '');
 
 const SP = {"mama-happy":[367,243],"mama-ok":[366,244],"mama-sad":[370,243],"mama-hide":[320,210],"papa-happy":[336,222],"papa-ok":[333,216],"papa-sad":[342,214],"papa-hide":[298,178]};
-const CARDS = 'raccoon storm hot trash kids tummy dog rainbow bugs gift crow cold flood fox ranger family'.split(' ');
+const CARDS = 'raccoon storm hot trash kids tummy dog rainbow bugs gift crow cold flood fox ranger family wander flip heron picky swim grown'.split(' ');
 const art = n => 'art/' + n + '.webp';
 
 /* ----- the painted scene ----- */
@@ -360,7 +389,7 @@ function setBg(home){
 function sprites(){
   const m = S.m, low = Math.min(m.food, m.health, m.happy, m.safe);
   const pose = low <= 1 ? 'hide' : low <= 3 ? 'sad' : low < TC.STAR ? 'ok' : 'happy', k = 19 / 367;
-  const fam = S.phase === 'family';
+  const fam = S.phase === 'family' || S.phase === 'babies', big = 9.5 + (S.grow || 0) * 1.1;
   let h = sp('mama-' + pose, 20, 74, SP['mama-' + pose][0] * k, 'bob', 0, 'mama') + sp('papa-' + pose, 48, 71, SP['papa-' + pose][0] * k, 'bob2', 1, 'papa');
   const nest = fam ? 0 : S.phase === 'eggs' ? 2 : Math.min(S.nest, 2);
   if (nest){
@@ -369,7 +398,7 @@ function sprites(){
       if (S.warm >= 7) h += `<span class="steam" style="left:33%;top:77%">♨️</span>`; }
   }
   hadNest = nest;
-  if (fam) for (let i = 0; i < S.babies; i++) h += sp('baby-' + i, 14 + i * 11.5, 95 - (i % 2) * 4, 11, i % 2 ? 'bob' : 'bob2');
+  if (fam) for (let i = 0; i < S.babies; i++) h += sp('baby-' + i, 13 + i * 12, 95 - (i % 2) * 4, big, i % 2 ? 'bob' : 'bob2', 0, 'baby' + i);
   $('sprites').innerHTML = h;
 }
 /* Fit the painting to the screen. Wide screens: it covers everything, turtles kept clear of the dock.
@@ -442,7 +471,9 @@ async function meters(src){
 
 /* ----- little plays for each activity ----- */
 const mv = (dx, dy, more = '') => `translate(calc(-50% + ${dx * W / 100}px),calc(-50% + ${dy * H / 100}px)) ${more}`;
-function prop(txt, x, y, size = 5){ const d = document.createElement('span'); d.className = 'prop'; d.textContent = txt; d.style.cssText = `left:${x}%;top:${y}%;font-size:${W * size / 100}px`; $('fx').appendChild(d); return d; }
+function prop(txt, x, y, size = 5){ const pic = txt[0] === '@', d = document.createElement(pic ? 'img' : 'span'); d.className = 'prop';
+  if (pic){ d.src = art(txt.slice(1)); d.alt = ''; d.style.cssText = `left:${x}%;top:${y}%;width:${W * size * 1.25 / 100}px`; } else { d.textContent = txt; d.style.cssText = `left:${x}%;top:${y}%;font-size:${W * size / 100}px`; }
+  $('fx').appendChild(d); return d; }
 function dot(x, y, size, color){ const d = document.createElement('i'); d.className = 'dot'; d.style.cssText = `left:${x}%;top:${y}%;width:${W * size / 100}px;height:${W * size / 100}px;background:${color}`; $('fx').appendChild(d); return d; }
 const puff = (txt, x, y, dx, dy, delay = 0, dur = 800, size = 3.5) => prop(txt, x, y, size).animate([{ transform: mv(0, 0, 'scale(.3)'), opacity: 0 }, { offset: .25, transform: mv(dx * .3, dy * .3, 'scale(1.1)'), opacity: 1 }, { transform: mv(dx, dy, 'scale(.8)'), opacity: 0 }], { duration: dur, delay, fill: 'both', easing: 'ease-out' });
 // move a turtle: frames of {o, x, y (in % of its own size), r (deg), f (facing: 1 right, -1 left)}
@@ -462,13 +493,13 @@ async function feed(items){
   await wait(1550);
 }
 const PLAY = {
-  greens: () => feed(['🥬','🥬']),
-  async berry(){ await feed(['🍬','🍭','🍬']);
+  greens: () => feed(['@lettuce','@lettuce']),
+  async berry(){ await feed(['@candy','@lolly','@candy']);
     puff('💖', 27, 50, 0, -9, 0, 900); puff('💖', 43, 49, 0, -9, 120, 900);
     turtle('mama', [{ o: 0 }, { o: .25, r: -7 }, { o: .5, r: 7 }, { o: .75, r: -5 }, { o: 1 }], 900); turtle('papa', [{ o: 0 }, { o: .25, r: 7 }, { o: .5, r: -7 }, { o: .75, r: 5 }, { o: 1 }], 900);
     puff('💫', 27, 48, 2, -5, 500, 700, 3); puff('💫', 43, 47, -2, -5, 600, 700, 3); await wait(1100); },
   async clean(){
-    const s = prop('🧽', 60, 52, 6);
+    const s = prop('@sponge', 60, 52, 6);
     s.animate([[0, 0], [22, -3], [4, 6], [26, 9], [8, 14], [24, 17]].map(([x, y], i) => ({ transform: mv(x, y, `rotate(${i % 2 ? 18 : -18}deg)`) })), { duration: 1500, fill: 'both', easing: 'ease-in-out' });
     for (let i = 0; i < 10; i++) puff('🫧', 60 + Math.random() * 26, 52 + Math.random() * 16, (Math.random() - .5) * 5, -10, i * 140, 900, 3);
     await wait(1500); s.remove();
@@ -477,16 +508,16 @@ const PLAY = {
   async meadow(){
     const away = (id, far, back) => turtle(id, [{ o: 0, f: -1 }, { o: .1, f: -1, y: -6 }, { o: .3, x: -far, f: -1 }, { o: .68, x: -far, f: 1 }, { o: .9, x: 0, y: -6, f: 1 }, { o: 1, f: back }], 2600);
     away('mama', 260, 1); away('papa', 430, -1);
-    for (let i = 0; i < 3; i++) prop('🦋', 2, 46 + i * 9, 4).animate([{ transform: mv(-8, 0), opacity: 0 }, { offset: .2, transform: mv(8, -6), opacity: 1 }, { offset: .5, transform: mv(26, 3) }, { offset: .8, transform: mv(46, -7), opacity: 1 }, { transform: mv(62, -14), opacity: 0 }], { duration: 2300, delay: 300 + i * 220, fill: 'both' });
-    [[6, 62], [12, 70], [3, 76], [16, 60]].forEach(([x, y], i) => puff('🌼', x, y, 0, -4, 700 + i * 150, 1300, 4));
+    for (let i = 0; i < 3; i++) prop('@butterfly', 2, 46 + i * 9, 4).animate([{ transform: mv(-8, 0), opacity: 0 }, { offset: .2, transform: mv(8, -6), opacity: 1 }, { offset: .5, transform: mv(26, 3) }, { offset: .8, transform: mv(46, -7), opacity: 1 }, { transform: mv(62, -14), opacity: 0 }], { duration: 2300, delay: 300 + i * 220, fill: 'both' });
+    [[6, 62], [12, 70], [3, 76], [16, 60]].forEach(([x, y], i) => puff('@daisy', x, y, 0, -4, 700 + i * 150, 1300, 4));
     await wait(2500);
-    puff('🌼', 24, 52, 0, -6, 0, 900, 4.5); puff('🌸', 44, 50, 0, -6, 100, 900, 4.5); hop('mama'); hop('papa'); await wait(800); },
+    puff('@daisy', 24, 52, 0, -6, 0, 900, 4.5); puff('@daisy', 44, 50, 0, -6, 100, 900, 4.5); hop('mama'); hop('papa'); await wait(800); },
   async build(){
-    if (bgHome >= 4 && S.home >= 4){                               // home is finished: stand guard
+    if (bgHome >= TC.TOP && S.home >= TC.TOP){                               // home is finished: stand guard
       const sh = prop('🛡️', 34, 52, 16); sh.animate([{ transform: mv(0, 0, 'scale(.2)'), opacity: 0 }, { offset: .3, transform: mv(0, 0, 'scale(1.15)'), opacity: 1 }, { offset: .75, transform: mv(0, 0, 'scale(1)'), opacity: 1 }, { transform: mv(0, 0, 'scale(1.5)'), opacity: 0 }], { duration: 1400, fill: 'both' });
       hop('mama'); hop('papa'); return wait(1400); }
-    const fence = S.home === 2 || S.home === 4, x = fence ? 46 : 29, y = fence ? 31 : 35;
-    const h = prop('🔨', x + 3, y - 4, 8);
+    const fence = S.home === 2 || S.home === 4, x = fence ? 46 : S.home === 5 ? 37 : 29, y = fence ? 31 : S.home === 5 ? 26 : 35;
+    const h = prop('@hammer', x + 3, y - 4, 7);
     h.animate([...Array(9)].map((_, i) => ({ transform: mv(fence ? (i >> 1) * 5 - 8 : 0, 0, `rotate(${i % 2 ? 25 : -45}deg)`) })), { duration: 1500, fill: 'both', easing: 'ease-in' });
     for (let i = 0; i < 4; i++){ puff('💥', x + (fence ? i * 5 - 8 : 0), y + 3, 0, -2, 160 + i * 375, 300, 4); puff('💨', x + (fence ? i * 5 - 8 : -3), y + 5, -4, -3, 200 + i * 375, 600, 3); }
     await wait(800); setBg(S.home); await wait(800); h.remove();
@@ -498,7 +529,15 @@ const PLAY = {
       g.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { offset: .3, transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { offset: .6, transform: 'translate(-50%,-50%) scale(.8)', opacity: .8 }, { offset: .8, transform: 'translate(-50%,-50%) scale(1.05)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.2)', opacity: 0 }], { duration: 1700, fill: 'both' });
       for (let i = 0; i < 5; i++) puff('♨️', 29 + i * 2.2, 82, 0, -9, 200 + i * 220, 900, 3.5);
       return wait(1700); }
-    const p = prop('⛏️', 37, 82, 8);
+    if (S.phase === 'babies'){                                     // swim lesson: everyone paddles out and back
+      const go = (id, tx, ty, d) => { const el = $(id); if (!el) return; const x0 = parseFloat(el.style.left), y0 = parseFloat(el.style.top);
+        const dx = (tx - x0) * W / 100, dy = (ty - y0) * H / 100, T = (fx, fy, e = '') => `translate(calc(-50% + ${dx * fx}px),calc(-100% + ${dy * fy}px)) ${e}`;
+        el.animate([{ transform: T(0, 0) }, { offset: .25, transform: T(1, 1) }, { offset: .35, transform: T(1.02, 1, 'rotate(-6deg)') }, { offset: .45, transform: T(1.04, .96, 'rotate(6deg)') }, { offset: .55, transform: T(1.06, 1, 'rotate(-6deg)') }, { offset: .65, transform: T(1.08, .96, 'rotate(6deg)') }, { offset: .75, transform: T(1.1, 1) }, { transform: T(0, 0) }], { duration: 2600, delay: d, easing: 'ease-in-out' }); };
+      for (let i = 0; i < S.babies; i++) go('baby' + i, 52 + i * 4.5, 66 - (i % 2) * 6, i * 120);
+      turtle('papa', [{ o: 0 }, { o: .25, x: 25, y: -14 }, { o: .75, x: 40, y: -14 }, { o: 1 }], 2600);
+      for (let i = 0; i < 9; i++) puff('💦', 60 + Math.random() * 20, 58 + Math.random() * 8, (Math.random() - .5) * 6, -7, 700 + i * 150, 700, 3);
+      await wait(2700); hop('mama'); return wait(700); }
+    const p = prop('@shovel', 38, 80, 6);
     p.animate([...Array(9)].map((_, i) => ({ transform: mv(0, 0, `rotate(${i % 2 ? 20 : -40}deg)`) })), { duration: 1400, fill: 'both', easing: 'ease-in' });
     for (let i = 0; i < 14; i++){ const d = dot(34, 88, .9 + Math.random(), '#e3bd77'); const dx = (Math.random() - .5) * 22;
       d.animate([{ transform: mv(0, 0), opacity: 1 }, { offset: .5, transform: mv(dx * .6, -9 - Math.random() * 6), opacity: 1 }, { transform: mv(dx, 2), opacity: 0 }], { duration: 650, delay: 120 + i * 85, fill: 'both', easing: 'ease-out' }); }
@@ -513,13 +552,13 @@ async function doAction(a, btn){
   caption(extra[0] || a.n);
   if (!CALM){ $('fx').innerHTML = ''; await PLAY[a.id](); }
   $('fx').innerHTML = ''; setBg(S.home); sprites();
-  await meters(onScreen(...(SRC[a.id] || [34, 58])));
+  await meters(onScreen(...(a.id === 'nest' && S.phase === 'babies' ? [68, 58] : SRC[a.id] || [34, 58])));
   $('cap').classList.remove('show'); lock(false); render();
 }
 
 /* ----- the controls ----- */
-const AIC = a => ({ greens:'leaf', berry:'candy', clean:'bubbles', meadow:'flower', build: S.home >= 4 ? 'safe' : 'hammer', nest: S.phase === 'eggs' ? 'warm' : 'egg' })[a.id];
-const ALB = a => ({ greens:'Greens', berry:'Candy', clean:'Clean', meadow:'Meadow', build: S.home >= 4 ? 'Guard' : 'Build', nest: S.phase === 'eggs' ? 'Warm' : 'Nest' })[a.id];
+const AIC = a => ({ greens:'leaf', berry:'candy', clean:'bubbles', meadow:'flower', build: S.home >= TC.TOP ? 'safe' : 'hammer', nest: S.phase === 'eggs' ? 'warm' : S.phase === 'babies' ? 'swim' : 'egg' })[a.id];
+const ALB = a => ({ greens:'Greens', berry:'Candy', clean:'Clean', meadow:'Meadow', build: S.home >= TC.TOP ? 'Guard' : 'Build', nest: S.phase === 'eggs' ? 'Warm' : S.phase === 'babies' ? 'Swim' : 'Nest' })[a.id];
 function hands(){
   let h = ''; for (let i = 0; i < S.maxActs; i++) h += `<i class="${i < S.acts ? '' : 'used'}"></i>`;
   $('hands').innerHTML = h; $('hands').setAttribute('aria-label', S.acts + ' helping hands left');
@@ -529,6 +568,8 @@ function render(){
   $('brand').innerHTML = `<small>TURTLE CLUB</small><b>Day ${S.day}</b>`;
   if (S.phase === 'care'){ let g = ''; for (let i = 0; i < TC.HEARTS; i++) g += i < S.hearts ? `<span class="on">${ic('heart')}</span>` : `<span class="off">${ic('hearto')}</span>`;
     $('goal').innerHTML = `<div class="row">${g}</div><small>${S.hearts} of ${TC.HEARTS} love hearts</small>`; }
+  else if (S.phase === 'babies'){ let g = ''; const n = S.grow || 0; for (let i = 0; i < TC.GROW; i++) g += `<span class="${i < n ? '' : 'off'}" style="${i < n ? 'color:#b6f58a' : ''}">${ic('sprout')}</span>`;
+    $('goal').innerHTML = `<div class="row">${g}</div><small>${S.lesson ? 'Swim lesson done today' : 'Swim lesson needed today'}</small>`; }
   else if (S.phase === 'family') $('goal').innerHTML = `<div class="row" style="color:#ffd95a">${ic('star').repeat(S.babies)}</div><small>Happy family</small>`;
   else $('goal').innerHTML = `<div class="row">${ic('eggs').repeat(S.eggs)}</div><small>${S.hatch} good ${S.hatch === 1 ? 'night' : 'nights'} to go</small>`;
   setBg(S.home); sprites();
@@ -564,7 +605,10 @@ function bedtime(){
   const before = S.phase, lines = TC.night(S); save();
   document.body.classList.add('night');
   const text = lines.map(l => l[1]);
-  if (S.phase === 'family') return card({ img:'hatch', cut:1, h:'The eggs are hatching!', p:text, ok:'See the babies', fn(){ document.body.classList.remove('night'); family(); } });
+  if (S.phase === 'family') return card({ img:'card-grown', h:'The babies are all grown up!', p:text, ok:'See my family', fn(){ document.body.classList.remove('night'); family(); } });
+  if (before === 'eggs' && S.phase === 'babies') return card({ img:'hatch', cut:1, h:'The eggs are hatching!', p:text, ok:'See the babies', fn(){
+    document.body.classList.remove('night'); mkeys = ''; render();
+    card({ img:'card-family', h:`${S.babies} baby ${S.babies === 1 ? 'turtle' : 'turtles'}!`, p:['Now help the babies grow up.','Give them a swim lesson every day.','Four good days and they will be all grown up.'], ok:'Let\'s go', fn: morning }); } });
   const pic = lines.some(l => l[0] === '🧑‍⚕️') ? { img:'card-ranger' } : before === 'care' && S.phase === 'eggs' ? { img:'egg', cut:1 } : {};
   card(Object.assign(pic, { h:'Good night, turtles', p:text, ok:'Wake up', fn: morning }));
 }
@@ -585,18 +629,18 @@ function family(){
   for (let i = 0; i < 40; i++){ const d = document.createElement('div'); d.className = 'conf'; d.textContent = ['🎉','⭐','💗','🐢','🌸'][i % 5];
     d.style.left = Math.random() * 100 + 'vw'; d.style.animationDuration = 2.5 + Math.random() * 3 + 's'; d.style.animationDelay = Math.random() * 1.5 + 's';
     document.body.appendChild(d); setTimeout(() => d.remove(), 7500); }
-  card({ img:'card-family', h:'A happy turtle family!', p:[`<span class="stars">${ic('star').repeat(n)}${`<span class="off">${ic('star')}</span>`.repeat(4 - n)}</span>`,
-    `${n} baby ${n === 1 ? 'turtle' : 'turtles'} hatched in ${days} days.`, n === 4 ? 'Every egg hatched. You are a Turtle Club hero!' : 'Can you help all 4 eggs hatch next time?'],
+  card({ img:'card-grown', h:'A happy turtle family!', p:[`<span class="stars">${ic('star').repeat(n)}${`<span class="off">${ic('star')}</span>`.repeat(4 - n)}</span>`,
+    `You raised ${n} ${n === 1 ? 'turtle' : 'turtles'} in ${days} days.`, n === 4 ? 'Every egg hatched and every baby grew up. You are a Turtle Club hero!' : 'Can you help all 4 eggs hatch next time?'],
     choices:[{ l:'Look at my family', fn(){} }, { l:'Play again', alt:1, fn:start }] });
 }
 function start(){ wipe(); S = TC.newGame(); save(); mkeys = ''; hadNest = 0; render();
-  card({ img:'jack', cut:1, h:'Welcome to Turtle Club!', p:['Two turtles need your help.','You get 3 helping hands each day. Then it is bedtime.','Fill every ring past its mark to earn a love heart.','Earn 5 hearts and dig a nest. Then the eggs will come!'], ok:'Let\'s go', fn(){} }); }
+  card({ img:'jack', cut:1, h:'Welcome to Turtle Club!', p:['Two turtles need your help.','You get 3 helping hands each day. Then it is bedtime.','Fill every ring past its mark to earn a love heart.','Earn 5 hearts and dig a nest. Then the eggs will come, and then the babies!'], ok:'Let\'s go', fn(){} }); }
 
-[0,1,2,3,4].map(i => 'scene-' + i).concat(Object.keys(SP), ['nest','egg','hatch','baby-0','baby-1','baby-2','baby-3'], CARDS.map(c => 'card-' + c)).forEach(n => { new Image().src = art(n); });
+[0,1,2,3,4,5].map(i => 'scene-' + i).concat(Object.keys(SP), ['nest','egg','hatch','baby-0','baby-1','baby-2','baby-3','lettuce','candy','lolly','sponge','hammer','shovel','daisy','butterfly'], CARDS.map(c => 'card-' + c)).forEach(n => { new Image().src = art(n); });
 document.body.classList.add('land'); layout();
 S = load();
 if (S && S.phase === 'family') { hadNest = 0; render(); family(); }
-else if (S) { hadNest = S.phase === 'eggs' ? 2 : Math.min(S.nest, 2); render();
+else if (S) { hadNest = S.phase === 'eggs' ? 2 : S.phase === 'babies' ? 0 : Math.min(S.nest, 2); render();
   card({ img:'mama-happy', cut:1, h:'Welcome back!', p:['Your turtles missed you. It is day ' + S.day + '.'], choices:[{ l:'Keep playing', fn(){} }, { l:'Start over', alt:1, fn:start }] }); }
 else start();
 try{ if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
