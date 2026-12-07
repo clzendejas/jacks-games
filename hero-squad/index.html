@@ -694,6 +694,15 @@ h1,h2,h3,.top h1,#mapTop h1,.card h2,#panel h2,.box h3,.rlabel,.sideN small,.sid
 #rBottom .btn.alt{padding-left:16px;padding-right:16px;font-size:17px}
 @media (max-width:620px){ #tmGrid{grid-template-columns:1fr} }
 @media (orientation:landscape) and (max-height:480px){ .tmh img{height:84px} #tmStats{gap:5px;margin-bottom:8px} .odd .tl b{width:50px;height:50px;font-size:20px} .odd span{font-size:18px} .odd{margin-bottom:6px} }
+
+/* a special move is one full-screen painting of the hero doing it */
+#cutin{background:#000;overflow:hidden}
+#cutin::before,#cutin::after{display:none}
+#cutArt{position:absolute;inset:0;background:center 30%/cover no-repeat;background-position:30% 45%}
+#cutin::after{content:"";display:block;position:absolute;left:0;top:auto;right:0;bottom:0;width:auto;height:46%;transform:none;border-radius:0;opacity:1;background:linear-gradient(rgba(4,8,24,0),rgba(4,8,24,.72))}
+#cutPic{display:none}
+#cutin b{bottom:7%;width:60%;text-shadow:0 .4cqw 0 rgba(0,0,0,.5),0 0 2.4cqw rgba(0,0,0,.6)}
+#cutin small{bottom:calc(7% + clamp(64px,18cqw,200px))}
 </style>
 </head>
 <body>
@@ -827,7 +836,7 @@ h1,h2,h3,.top h1,#mapTop h1,.card h2,#panel h2,.box h3,.rlabel,.sideN small,.sid
     <button class="btn alt dim" id="bFast" aria-label="Fast or normal speed" style="padding:8px 16px;font-size:16px">▶▶ FAST</button>
   </div>
   <div id="arena">
-    <div id="cutin"><img id="cutPic" alt=""><small id="cutWho"></small><b id="cutName"></b></div><div id="flash"></div>
+    <div id="cutin"><div id="cutArt"></div><img id="cutPic" alt=""><small id="cutWho"></small><b id="cutName"></b></div><div id="flash"></div>
     <div id="vs"><div class="sideN t"><small>YOUR TEAM</small><b id="bTeam">0</b></div><span>VS</span><div class="sideN f"><small>MONSTERS</small><b id="bFoes">0</b></div></div>
   </div>
   <div class="over" id="bEnd">
@@ -2038,6 +2047,7 @@ function startBattle(s, tw){
     el.innerHTML='<div class="hp"><i></i></div>'+(u.kind?'<div class="ch"><i></i></div>':'')+'<img src="'+poseSrc(u.k,0)+'" alt="" style="animation-delay:-'+(Math.random()*2.4).toFixed(2)+'s">';
     A.appendChild(el); me.els[u.id]={el, x, y:p[1], mid:u.boss?22:15, ch:u.side?0:(i%3), max:u.max, side:u.side, k:u.k, boss:u.boss};
     setPose(me.els[u.id],0); POSES[u.k].forEach((_,n)=>{ new Image().src=poseSrc(u.k,n); });
+    if(!u.side) (u.mv||[]).forEach(m=>{ new Image().src='art/m/'+u.k+'-'+m.i+'.webp'; });
     if(u.kind) setCharge(me, u.id);
     // everyone runs in from their own side
     el.animate([{transform:BASE+' translateX('+(u.side?70:-70)+'cqw)'},{transform:BASE+' translateY(-3cqh)',offset:.8},{transform:BASE}],{duration:(520+i*110)/quick(),easing:'ease-out',fill:'backwards',delay:i*90/quick()});
@@ -2136,14 +2146,15 @@ async function playBattle(me){
     // a special move
     q.ch=0; setCharge(me, e.a);
     if(u.side===0){                                           // the hero and the move's name take over the whole screen
-      const C=$('cutin'), mvn=MOVES[u.k][e.m||0][0];
-      $('cutPic').src=ART_FILES[u.k]; $('cutName').textContent=mvn+'!'; $('cutWho').textContent=HEROES.find(h=>h.k===u.k).name.toUpperCase();
+      const C=$('cutin'), mvn=MOVES[u.k][e.m||0][0], art=$('cutArt');
+      art.style.backgroundImage='url(art/m/'+u.k+'-'+(e.m||0)+'.webp)';
+      $('cutName').textContent=mvn+'!'; $('cutWho').textContent=HEROES.find(h=>h.k===u.k).name.toUpperCase();
       C.style.setProperty('--c', col||'#ffd23f'); C.style.display='block';
-      C.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.82},{opacity:0}],{duration:1350/quick()}).onfinish=()=>{ C.style.display='none'; };
-      $('cutPic').animate([{transform:'translateX(-140%) scale(.8)'},{transform:'translateX(-50%) scale(1.04)',offset:.22},{transform:'translateX(-46%) scale(1.1)',offset:.8},{transform:'translateX(40%) scale(1.3)'}],{duration:1350/quick(),easing:'ease-out'});
-      $('cutName').animate([{transform:'translateX(60%) scale(.7)',opacity:0},{transform:'translateX(0) scale(1.08)',opacity:1,offset:.25},{transform:'translateX(0) scale(1)',opacity:1,offset:.85},{transform:'translateX(-10%)',opacity:0}],{duration:1350/quick(),easing:'ease-out'});
+      C.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.85},{opacity:0}],{duration:1700/quick()}).onfinish=()=>{ C.style.display='none'; };
+      art.animate([{transform:'scale(1.25) translateX(-4%)'},{transform:'scale(1.06) translateX(0)',offset:.25},{transform:'scale(1.14) translateX(1.5%)'}],{duration:1700/quick(),easing:'ease-out'});   // the painting punches in, then drifts
+      $('cutName').animate([{transform:'translateX(40%) scale(.7)',opacity:0},{transform:'translateX(0) scale(1.08)',opacity:1,offset:.28},{transform:'translateX(0) scale(1)',opacity:1,offset:.88},{transform:'translateX(-6%)',opacity:0}],{duration:1700/quick(),easing:'ease-out'});
       sfx.pick(); tone(220,.5,'sawtooth',0,.05); tone(440,.4,'triangle',.15,.07);
-      await sleep(1180); if(!live()) return;
+      await sleep(1520); if(!live()) return;
       flashFx(.7);
     }
     sfx.pick(); ring(q.x, q.y-q.mid, col||'#ffd23f', true); setPose(q, 1, 900);
