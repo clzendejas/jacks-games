@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Reading">
-<meta name="theme-color" content="#0e2334">
+<meta name="theme-color" content="#8ed6ff">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -240,6 +240,113 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
   .bit{display:none}
   .conf{display:none}
 }
+
+/* ===== Sunny Meadow look: the painting is the screen; controls are plain white shapes and words on it ===== */
+:root{color-scheme:light;--quiet:rgba(255,255,255,.34);--sh:0 2px 0 rgba(10,34,50,.5),0 0 16px rgba(10,34,50,.5);--soft:0 12px 26px rgba(10,34,50,.32)}
+body{background:#8ed6ff url("art/meadow-stage.webp") center/cover no-repeat}
+#app{gap:8px}
+#lvlName,#top .arrow,#cue,#turn,.screen h1,.screen h2{text-shadow:var(--sh)}
+#lvlName{font-size:clamp(22px,3.2vmin,30px);min-width:150px}
+#top .arrow{font-size:40px;width:52px}
+.small{width:clamp(46px,7.5vmin,64px);height:clamp(46px,7.5vmin,64px);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6)}
+.small svg{width:46%;height:46%}
+#stars{gap:8px;min-height:40px;filter:drop-shadow(0 2px 5px rgba(10,34,50,.45))}
+#stars svg{width:clamp(28px,4.6vmin,40px);height:clamp(28px,4.6vmin,40px);color:rgba(255,255,255,.75)}
+#lives{gap:10px;min-height:34px;filter:drop-shadow(0 2px 5px rgba(10,34,50,.45))}
+#lives svg{width:clamp(26px,4.2vmin,36px);height:clamp(26px,4.2vmin,36px);color:#ff5fa2}
+#lives svg.gone{color:rgba(255,255,255,.55)}
+#cue{background:none;font-size:clamp(20px,3vmin,28px);min-height:52px;padding:8px 26px}
+#cue svg{width:1.4em;height:1.4em}
+#cue.listen{background:var(--sun);color:var(--sun-ink);text-shadow:none;box-shadow:var(--soft)}
+.pal{box-shadow:inset 0 calc(var(--ps)*-.07) 0 rgba(10,34,50,.16),inset 0 calc(var(--ps)*.05) 0 rgba(255,255,255,.28),0 calc(var(--ps)*.2) calc(var(--ps)*.14) calc(var(--ps)*-.1) rgba(20,60,20,.55)}
+.pal.dim{background:color-mix(in srgb, var(--c) 40%, #e9efe2);color:rgba(16,38,58,.38)}
+#word .pal.wait{background:color-mix(in srgb, var(--c) 45%, #eef2e6);color:rgba(16,38,58,.45);box-shadow:0 calc(var(--ps)*.2) calc(var(--ps)*.14) calc(var(--ps)*-.1) rgba(20,60,20,.4)}
+.badge{box-shadow:var(--soft)}
+#rail{background:rgba(255,255,255,.6);box-shadow:0 2px 8px rgba(10,34,50,.3)}
+#goal{filter:drop-shadow(0 2px 5px rgba(10,34,50,.5))}
+#token{background:#fff;border-color:#fff;box-shadow:var(--soft)}
+.slot{outline:4px dashed rgba(255,255,255,.95);background:rgba(255,255,255,.26);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.slot.next{outline-color:var(--sun);background:rgba(255,255,255,.5)}
+.round{width:clamp(84px,13vmin,116px);height:clamp(84px,13vmin,116px);box-shadow:var(--soft)}
+.round svg{width:48%;height:48%}
+#bottom{min-height:clamp(92px,15vmin,128px)}
+#hear.spent{background:rgba(255,255,255,.5);color:rgba(16,38,58,.5)}
+#turn{font-size:clamp(40px,7vmin,64px)}
+/* story time */
+#frame{border:8px solid #fff;background:#fff;box-shadow:var(--soft);border-radius:28px}
+#pic,#hide{border-radius:20px}
+#hide{background:#ffd23f}
+#hide svg{color:#fff;opacity:1;filter:drop-shadow(0 4px 0 rgba(120,80,0,.25))}
+#line{background:rgba(255,255,255,.9);border-radius:30px;padding:18px 20px 22px;box-shadow:var(--soft);font-size:clamp(34px,6vmin,58px)}
+.w{color:rgba(16,38,58,.5)}
+.w.now{color:#10263a;background:#fff3c4;border-bottom-color:#ffb800}
+.w.done{color:#1f5fc4}
+/* screens */
+#home,#shelf{background:#8ed6ff url("art/meadow-stage.webp") center/cover no-repeat}
+#win,#fail{background:rgba(10,40,60,.32);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.screen h1{font-size:clamp(38px,6.4vmin,64px)}
+.screen h2,#map h2,#shelf h2{font-size:clamp(26px,4.6vmin,46px);letter-spacing:.02em}
+.studio,.go,.jack{box-shadow:var(--soft)}
+.jack{border-color:#fff;background:#fff}
+.go{width:clamp(124px,18vmin,160px);height:clamp(124px,18vmin,160px)}
+.trio{--ps:clamp(64px,10vmin,96px)}
+.stop{box-shadow:var(--soft);border-radius:30px}
+.stop .name{font-size:clamp(22px,3vmin,30px)}
+.stop .sub{font-size:clamp(15px,2vmin,20px);opacity:.85}
+#shelf .stop{min-height:clamp(92px,13vmin,124px)}
+@media (min-width:900px){ #bookList{max-width:1100px} #bookList .stop{width:min(46%,500px);--ps:clamp(64px,9vmin,88px);grid-template-columns:calc(var(--ps) + 20px) 1fr 44px} }
+@media (min-width:900px){ #bookList{flex-direction:row;flex-wrap:wrap;justify-content:center;max-width:1100px} }
+/* the adventure map. Tall screens: bright cards on the meadow. Wide screens: the games stand on the painted map. */
+#map{background:#8ed6ff url("art/meadow-stage.webp") center/cover no-repeat}
+#mapStage{display:contents}
+#mapJack{display:none}
+body.wide #map{background:#8ed6ff;padding:0;display:none}
+body.wide #map.on{display:block}
+body.wide #mapStage{display:block;position:absolute;background:url("art/meadow-map.webp") center/100% 100% no-repeat}
+body.wide #map h2{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 3.4vh);z-index:2;margin:0;font-size:clamp(34px,7vh,66px)}
+body.wide #map .stop{position:absolute;left:var(--x);top:var(--y);width:auto;min-height:0;padding:0;background:none;box-shadow:none;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--ps)*.12);
+  --ps:calc(var(--mw)*var(--k));transform:translate(-50%,calc(var(--ps)*-1.16));color:#fff;text-shadow:var(--sh);text-align:center}
+body.wide #map .stop:active{transform:translate(-50%,calc(var(--ps)*-1.16)) scale(.95)}
+body.wide #map .stop .art{padding-top:calc(var(--ps)*.16)}
+body.wide #map .stop .end{display:none}
+body.wide #map .stop .name{font-size:calc(var(--mw)*.027);letter-spacing:0;text-transform:none;white-space:nowrap}
+body.wide #map .stop .sub{font-size:calc(var(--mw)*.0175);opacity:1;margin-top:0;white-space:nowrap}
+body.wide #goBooks.stop{flex-direction:row-reverse;align-items:center;gap:calc(var(--ps)*.14);text-align:right;transform:translate(calc(-100% + var(--ps)*.5),calc(var(--ps)*-1.16))}
+body.wide #goBooks.stop:active{transform:translate(calc(-100% + var(--ps)*.5),calc(var(--ps)*-1.16)) scale(.95)}
+body.wide #goBuild.stop{align-items:flex-end;text-align:right;transform:translate(calc(-100% + var(--ps)*.5),calc(var(--ps)*-1.16))}
+body.wide #goBuild.stop:active{transform:translate(calc(-100% + var(--ps)*.5),calc(var(--ps)*-1.16)) scale(.95)}
+.small.ghost{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.wide #mapJack{display:block;position:absolute;left:30.5%;top:61%;width:calc(var(--mw)*.08);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 0;border:calc(var(--mw)*.005) solid #fff;box-shadow:var(--soft);background:#fff}
+
+/* ===== depth pass: panels are frosted glass with white words; buttons are rounded and lit from above ===== */
+:root{--glass:rgba(14,52,72,.40);--lift:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.14),0 14px 30px rgba(8,30,44,.34),0 2px 6px rgba(8,30,44,.22)}
+.round,.go,#cue.listen,.studio{background:linear-gradient(#ffe680,#ffc21f);box-shadow:inset 0 3px 0 rgba(255,255,255,.65),inset 0 -7px 0 rgba(176,104,0,.32),0 14px 28px rgba(8,30,44,.36),0 3px 6px rgba(8,30,44,.25)}
+.round:active,.go:active{box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(176,104,0,.32),0 6px 12px rgba(8,30,44,.36)}
+#hear.spent{background:var(--glass);color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--lift)}
+.small{background:var(--glass);box-shadow:var(--lift)}
+.small.ghost{background:none;box-shadow:none}
+/* menu and book cards */
+.stop{background:var(--glass);color:#fff;-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);box-shadow:var(--lift);text-shadow:0 1px 3px rgba(8,30,44,.6);position:relative;overflow:hidden}
+.stop::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--ps) + 46px);background:linear-gradient(90deg,var(--c),transparent);opacity:.55;pointer-events:none}
+.stop>*{position:relative}
+.stop .sub{opacity:.9}
+.stop .end svg{filter:drop-shadow(0 2px 3px rgba(8,30,44,.5))}
+body.wide #map .stop{-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+body.wide #map .stop::before{display:none}
+/* story time */
+#frame{border:10px solid #fff;box-shadow:0 22px 44px rgba(8,30,44,.42),0 4px 10px rgba(8,30,44,.3),inset 0 0 0 1px rgba(8,30,44,.12)}
+#hide{background:radial-gradient(120% 90% at 30% 15%,#5aa9ff,#2a6fe0 55%,#1c4fb4);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -40px 60px rgba(8,24,80,.35)}
+#hide svg{color:#ffd23f;filter:drop-shadow(0 5px 0 rgba(8,24,80,.35)) drop-shadow(0 0 18px rgba(255,220,90,.55))}
+#line{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:var(--lift);text-shadow:0 2px 4px rgba(8,30,44,.55)}
+.w{color:rgba(255,255,255,.72)}
+.w.now{color:#fff;background:rgba(255,255,255,.22);border-bottom-color:#ffd23f;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.w.done{color:#ffd95a}
+/* waiting and greyed letter tiles become glass tiles */
+.pal.dim,#word .pal.wait{background:rgba(255,255,255,.30);color:#fff;text-shadow:0 2px 4px rgba(8,30,44,.5);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(8,30,44,.12),0 calc(var(--ps)*.2) calc(var(--ps)*.14) calc(var(--ps)*-.1) rgba(20,60,20,.45)}
+.slot{box-shadow:inset 0 4px 10px rgba(8,30,44,.25)}
+#rail{background:rgba(255,255,255,.45);box-shadow:inset 0 2px 4px rgba(8,30,44,.3),0 1px 0 rgba(255,255,255,.5)}
+.jack{box-shadow:0 18px 36px rgba(8,30,44,.4),0 3px 8px rgba(8,30,44,.25)}
+#token{box-shadow:0 8px 16px rgba(8,30,44,.4)}
 </style>
 </head>
 <body>
@@ -282,32 +389,35 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 </div>
 
 <div class="screen" id="map">
-  <h2>PICK AN ADVENTURE</h2>
-  <button class="stop" id="goPals" style="--c:#2f9bff">
+  <h2>Pick an adventure</h2>
+  <div id="mapStage">
+  <button class="stop" id="goPals" style="--c:#2f9bff;--x:23%;--y:74%;--k:.115">
     <span class="art" id="artPals"></span>
-    <span><span class="name">SOUND PALS</span><span class="sub" id="subPals">LEVEL 1</span></span>
+    <span><span class="name">Sound Pals</span><span class="sub" id="subPals">LEVEL 1</span></span>
     <span class="end"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></span>
   </button>
-  <button class="stop locked" id="goSlide" style="--c:#ff9a1f">
+  <button class="stop locked" id="goSlide" style="--c:#ff9a1f;--x:63.8%;--y:78.6%;--k:.115">
     <span class="art" id="artSlide"></span>
-    <span><span class="name">WORD SLIDE</span><span class="sub" id="subSlide"></span></span>
+    <span><span class="name">Word Slide</span><span class="sub" id="subSlide"></span></span>
     <span class="end" id="endSlide"></span>
   </button>
-  <button class="stop" id="goBuild" style="--c:#ff6fb5">
+  <button class="stop" id="goBuild" style="--c:#ff6fb5;--x:81.4%;--y:62%;--k:.098">
     <span class="art" id="artBuild"></span>
-    <span><span class="name">WORD BUILDER</span><span class="sub" id="subBuild">LEVEL 1</span></span>
+    <span><span class="name">Word Builder</span><span class="sub" id="subBuild">LEVEL 1</span></span>
     <span class="end"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></span>
   </button>
-  <button class="stop" id="goBooks" style="--c:#17d1c0">
+  <button class="stop" id="goBooks" style="--c:#17d1c0;--x:64.4%;--y:51.4%;--k:.084">
     <span class="art" id="artBooks"></span>
-    <span><span class="name">STORY TIME</span><span class="sub" id="subBooks">3 BOOKS</span></span>
+    <span><span class="name">Story Time</span><span class="sub" id="subBooks">3 BOOKS</span></span>
     <span class="end"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></span>
   </button>
+  <img id="mapJack" src="jack.webp" alt="">
+  </div>
 </div>
 
 <div class="screen" id="shelf">
   <button class="small" id="shelfBack" aria-label="Back to the adventure map"></button>
-  <h2>PICK A BOOK</h2>
+  <h2>Pick a book</h2>
   <div id="bookList"></div>
 </div>
 
@@ -459,7 +569,7 @@ function sizeGrid(count){
   const st=$('stage'), cols=count<=2?count:2, rows=Math.ceil(count/cols);
   const landscape=st.clientWidth>st.clientHeight*1.25 && count>2;
   const c=landscape?count:cols, r=landscape?1:rows;
-  const ps=Math.max(70, Math.min(230, (st.clientWidth-16)/(c*1.16), (st.clientHeight-30)/(r*1.3)));
+  const ps=Math.max(70, Math.min(300, (st.clientWidth-16)/(c*1.16), (st.clientHeight-30)/(r*1.3)));
   const g=$('pals'); g.style.setProperty('--ps',ps+'px'); g.style.gridTemplateColumns='repeat('+c+','+ps+'px)';
 }
 
@@ -655,7 +765,7 @@ function startSlide(L,name){
 function nextWord(){
   drops=0; toks=letters(sWords[wi]);
   const w=$('word'); w.classList.remove('joined'); w.innerHTML='';
-  const ps=Math.max(60, Math.min(130, ($('stage').clientWidth-20)/(toks.length*1.12)));
+  const ps=Math.max(60, Math.min(190, ($('stage').clientWidth-20)/(toks.length*1.12), ($('stage').clientHeight-150)/1.3));
   w.style.setProperty('--ps',ps+'px');
   tiles=toks.map(t=>{ const el=palEl(t,'div'); el.classList.add('wait'); w.appendChild(el); return el; });
   $('track').style.width=Math.max(w.offsetWidth, 260)+'px';
@@ -734,7 +844,7 @@ async function buildWord(name){
   // spare pals that do not belong: one at first, more on later levels, drawn from the letters met so far
   const si=Math.min(WORDS.length-1, Math.floor((L-1)/2)), pool=[...new Set(WORDS.slice(0,si+1).flat().flatMap(letters))].filter(t=>!bToks.includes(t));
   const tray=shuffle(bToks.concat(shuffle(pool).slice(0, L<=2?1:L<=6?2:3)));
-  const st=$('stage'), ps=Math.max(56, Math.min(130, (st.clientWidth-20)/(Math.max(bToks.length,Math.min(tray.length,5))*1.2), (st.clientHeight-40)/(tray.length>5?3.9:2.75)));
+  const st=$('stage'), ps=Math.max(56, Math.min(170, (st.clientWidth-20)/(Math.max(bToks.length,Math.min(tray.length,5))*1.2), (st.clientHeight-40)/(tray.length>5?3.9:2.75)));
   $('buildBox').style.setProperty('--ps',ps+'px');
   const sl=$('slots'), tr=$('tray'); sl.classList.remove('joined'); sl.innerHTML=''; tr.innerHTML=''; tr.classList.remove('out');
   slots=bToks.map(()=>{ const s=document.createElement('div'); s.className='slot'; sl.appendChild(s); return s; });
@@ -1127,6 +1237,13 @@ document.querySelectorAll('.lock').forEach(e=>e.innerHTML=lockSvg); $('shelfBack
 $('artPals').appendChild(palEl('s','div')); $('artSlide').appendChild(palEl('a','div')); $('artBuild').appendChild(palEl('t','div')); $('artBooks').appendChild(palEl('p','div'));
 window.addEventListener('resize',()=>{ const n=$('pals').children.length; if(mode==='pals' && n>1) sizeGrid(n); });
 ['s','a','t'].forEach(id=>$('trio').appendChild(palEl(id,'div')));
+function fitMap(){
+  const vw=innerWidth, vh=innerHeight, wide=vw/vh>=1.15; document.body.classList.toggle('wide',wide);
+  const st=$('mapStage').style; if(!wide){ st.cssText=''; return; }
+  const s=Math.max(vw/1365, vh/768), W=1365*s, H=768*s;
+  st.width=W+'px'; st.height=H+'px'; st.left=(vw-W)/2+'px'; st.top=(vh-H)+'px'; st.setProperty('--mw',W+'px');
+}
+window.addEventListener('resize',fitMap); fitMap();
 header(); drawStars(0);
 try{ if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 </script>
