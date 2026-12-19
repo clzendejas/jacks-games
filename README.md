@@ -14,6 +14,7 @@ that also installs as its own app and works offline.
 | Jack's Hero Squad | [Play](https://clzendejas.github.io/jacks-games/hero-squad/) | A hero adventure. Walk across islands, cliffs, stairs and bridges and pick your fights: you beat any monster whose number is not bigger than yours, and its number is added to yours. Grow big enough to beat the boss. No energy, timers or packs. |
 | Turtle Club | [Play](https://clzendejas.github.io/jacks-games/turtle-club/) | Care for two turtles, one day at a time. Three helping hands a day go to food, a clean pond, play and a safe home, and morning surprises ask for a choice. Keep them happy and safe, build their home up to a turtle mansion, dig a nest, help the eggs hatch, then raise the babies with a swim lesson every day until they are grown. |
 | Jack's Build Crew | [Play](https://clzendejas.github.io/jacks-games/build-crew/) | Pick a project and build it one job at a time: a house (8 jobs), a playground, a school and a swimming pool (20 jobs each), with nine trucks from bulldozer to water truck. Every job is the same loop: earn fuel with small adding and taking-away puzzles, load supplies by finding the word that matches the picture, do the job, wash the truck, and park it in the right numbered bay. The jobs themselves are pushing, sorting, digging, pouring, lifting with a crane, tapping numbers in order, tracing a line and painting. Finished builds hang in a gallery. Everything is drawn in code, so there are no picture files. |
+| Dino Quest | [Play](https://clzendejas.github.io/jacks-games/dino-quest/) | A kart racer with six dinosaur drivers on jungle, volcano and glacier tracks. Math happens in the garage, not in the race: right answers earn power that upgrades a dino's speed, turbo and grip. In a race you steer, grab eggs for a turbo, shield or roar, and dodge mud. Three driving levels make the corners harder and the rivals faster. |
 | Logan's Coloring Book | [Play](https://clzendejas.github.io/jacks-games/logans-coloring-book/) | Twenty-eight pictures in five books (zoo animals, princesses, unicorns, under the sea, yummy treats). Paint by numbers, or color freely. Paint stays inside the lines. |
 
 ## Install on a tablet or phone
@@ -49,7 +50,9 @@ The words read aloud in Story Time (`reading-adventures/sounds/story/`) are gene
 shared under the same MIT license as the code. The letters are set in Andika
 (SIL Open Font License), a typeface made for early readers. The words on
 the crates in Jack's Build Crew use it too. Jack's World
-uses three.js (MIT) for its 3D scene.
+uses three.js (MIT) for its 3D scene. Dino Quest uses Lilita One
+and Nunito (both SIL Open Font License); its dinosaurs, scenery and skies are
+AI-generated paintings.
 
 ## License
 
