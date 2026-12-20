@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Truck Cards</title>
+<meta name="claude:search" content="Truck Cards is a card game for young kids with a deck of ten painted construction trucks: excavator, bulldozer, dump truck, cement mixer, crane, loader, roller, forklift, grader and skid steer. It has two games, Go Fish and Memory, played against one to three computer crew members (Scoop the puppy, Benny the beaver and Tank the turtle) who all play at one chosen skill level: easy, medium or expert. By Jack's Games.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Truck Cards">
+<meta name="theme-color" content="#3f8fd6">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:'Lilita One';src:url(lilita-one-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Nunito';src:url(nunito-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Nunito';src:url(nunito-900.woff2) format('woff2');font-weight:900;font-display:swap}
+:root{
+  /* The painting fills the screen. Controls are white type and pictures on one frosted strip: no panels, no borders. */
+  --ink:#10233a; --sun:#ffc93c; --glass:rgba(255,255,255,.18);
+  --display:'Lilita One','Arial Rounded MT Bold','Trebuchet MS',sans-serif;
+  --body:'Nunito','Avenir Next','Segoe UI',sans-serif;
+  --sh:0 3px 0 rgba(0,0,0,.35),0 0 18px rgba(16,35,58,.55);
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#8a5f3c;color:#fff;font-family:var(--body);font-weight:900;overflow:hidden;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+[hidden]{display:none!important}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:12px}
+#bg{position:fixed;inset:0;background:center/cover no-repeat;transition:opacity .4s}
+#bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,24,44,.28),rgba(10,24,44,0) 30%,rgba(10,24,44,.12) 60%,rgba(10,24,44,.5))}
+.layer{position:fixed;inset:0;display:none}
+.layer.on{display:flex}
+.d{font-family:var(--display);font-weight:400;text-shadow:var(--sh)}
+.strip{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+.lbl{font-size:clamp(12px,1.5vw,15px);opacity:.8;text-transform:uppercase;letter-spacing:.12em}
+.opt{font-family:var(--display);font-size:clamp(18px,2.6vw,26px);opacity:.5;padding:4px 2px;border-bottom:4px solid transparent;white-space:nowrap}
+.opt[aria-pressed="true"]{opacity:1;border-color:#fff}
+.rnd{width:clamp(44px,6vw,54px);aspect-ratio:1;border-radius:50%;background:rgba(16,35,58,.35);font-size:clamp(18px,2.6vw,24px);display:grid;place-items:center;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* A playing card: white edge, painting, name. Its size comes from --cw on the card or a parent. */
+.card{position:relative;flex:none;width:var(--cw);aspect-ratio:3/4;border-radius:calc(var(--cw)*.1);background:#fff;padding:calc(var(--cw)*.04);
+  box-shadow:0 calc(var(--cw)*.04) calc(var(--cw)*.1) rgba(0,0,0,.35);display:block}
+.card i{display:block;width:100%;height:100%;border-radius:calc(var(--cw)*.07);background:#9cc center/cover no-repeat}
+.card b{position:absolute;left:calc(var(--cw)*.04);right:calc(var(--cw)*.04);bottom:calc(var(--cw)*.04);padding:calc(var(--cw)*.16) 0 calc(var(--cw)*.05);
+  border-radius:0 0 calc(var(--cw)*.07) calc(var(--cw)*.07);text-align:center;font-family:var(--display);font-weight:400;font-size:calc(var(--cw)*.135);line-height:1;
+  white-space:nowrap;background:linear-gradient(rgba(16,35,58,0),rgba(16,35,58,.82) 60%);text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.av{flex:none;width:var(--aw);aspect-ratio:1;border-radius:50%;background:#8bc center/cover no-repeat;box-shadow:0 0 0 calc(var(--aw)*.05) #fff,0 6px 14px rgba(0,0,0,.35)}
+
+/* One player: picture, name, cards held, pairs won. */
+.pl{--aw:clamp(54px,11vh,104px);display:flex;flex-direction:column;align-items:center;gap:calc(var(--aw)*.07);position:relative;transition:transform .25s;
+  font-family:var(--display);font-weight:400;text-shadow:var(--sh)}
+.pl .nm{font-size:clamp(17px,3vh,26px);line-height:1}
+.pl .st{display:flex;gap:.7em;font-size:clamp(17px,3.1vh,27px);line-height:1;align-items:center}
+.pl .st span{display:inline-flex;align-items:center;gap:.25em}
+.pl .st em{font-style:normal;display:inline-block}
+.pl .st .mini{--cw:.72em;border-radius:.1em;padding:0;background:#1d3a66;box-shadow:0 0 0 .07em #fff}
+.pl.turn{transform:scale(1.14)}
+.pl.turn .av{box-shadow:0 0 0 calc(var(--aw)*.07) var(--sun),0 6px 18px rgba(0,0,0,.4);animation:bob 1s infinite}
+.pl.turn::before{content:'▼';position:absolute;top:calc(var(--aw)*-.36);font-size:calc(var(--aw)*.3);color:var(--sun)}
+.pl.pick{cursor:pointer}
+.pl.pick .av{animation:pulse .8s infinite;box-shadow:0 0 0 calc(var(--aw)*.07) #fff,0 0 0 calc(var(--aw)*.14) rgba(255,255,255,.45)}
+.pl .pop{animation:pop .5s}
+/* pairs already won: small face-up cards, there to look back at */
+.won{--cw:clamp(24px,4.9vh,42px);display:flex;justify-content:center;height:calc(var(--cw)*1.34);min-width:var(--cw)}
+.won .card{padding:calc(var(--cw)*.05);box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.won .card:last-child{animation:drop .4s}
+body.nowon .won,body.nowon #myWon{display:none}
+@keyframes bob{50%{transform:translateY(-6%)}}
+@keyframes pulse{50%{transform:scale(1.1)}}
+@keyframes pop{40%{transform:scale(1.9)}}
+@keyframes wig{0%,100%{transform:translateY(-12%) rotate(-4deg)}50%{transform:translateY(-12%) rotate(4deg)}}
+@keyframes drop{from{transform:scale(.4);opacity:0}}
+.topbtn{position:fixed;top:max(12px,env(safe-area-inset-top));z-index:20}
+#homeBtn{left:max(12px,env(safe-area-inset-left))}
+#snd{right:max(12px,env(safe-area-inset-right))}
+#wonBtn{right:calc(max(12px,env(safe-area-inset-right)) + clamp(44px,6vw,54px) + 10px)}
+#wonBtn[aria-pressed="false"]{opacity:.5}
+.say{font-family:var(--display);font-weight:400;font-size:clamp(24px,5.4vh,54px);line-height:1.05;text-align:center;text-shadow:var(--sh);animation:drop .25s}
+.say small{display:block;font-size:.58em;opacity:.95;margin-top:.25em}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<style>
+#home{flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding:max(clamp(14px,3vh,28px),env(safe-area-inset-top)) max(clamp(18px,3vw,36px),env(safe-area-inset-right)) 0 max(clamp(18px,3vw,36px),env(safe-area-inset-left))}
+.logo{font-family:var(--display);font-weight:400;font-size:clamp(46px,10vw,104px);line-height:.9;margin:0;text-shadow:0 5px 0 rgba(0,0,0,.3),0 0 30px rgba(16,35,58,.35)}
+.logo span{color:var(--sun)}
+.logo small{display:block;font-family:var(--body);font-weight:900;font-size:clamp(13px,1.7vw,17px);margin-top:8px;letter-spacing:.04em;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+#wins{font-family:var(--display);font-size:clamp(20px,3vw,30px);text-shadow:var(--sh);margin-top:10px}
+.menu{display:grid;grid-template-columns:1fr auto;gap:8px clamp(14px,3vw,40px);align-items:center;
+  padding:clamp(10px,2vh,18px) max(clamp(18px,3vw,36px),env(safe-area-inset-right)) max(clamp(10px,2vh,18px),env(safe-area-inset-bottom)) max(clamp(18px,3vw,36px),env(safe-area-inset-left))}
+#crewPick{display:flex;gap:clamp(12px,3vw,40px);align-items:flex-start}
+#crewPick button{--aw:clamp(58px,9vw,96px);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.45;transition:transform .15s,opacity .15s;position:relative;
+  font-family:var(--display);font-size:clamp(17px,2.3vw,24px);line-height:1}
+#crewPick button small{font-family:var(--body);font-size:.62em;letter-spacing:.04em}
+#crewPick button[aria-pressed="true"]{opacity:1;transform:translateY(-4px)}
+#crewPick button[aria-pressed="true"]::after{content:'✓';position:absolute;top:-4px;right:-2px;width:1.5em;height:1.5em;border-radius:50%;background:#fff;color:var(--ink);
+  display:grid;place-items:center;font-family:var(--body);font-size:.8em}
+.acts{grid-row:1/3;grid-column:2;display:flex;gap:clamp(14px,2.6vw,30px);align-items:center}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--display);font-size:clamp(18px,2.4vw,26px)}
+.act i{font-style:normal;display:grid;place-items:center;width:clamp(84px,12vw,124px);aspect-ratio:1;border-radius:50%;background:var(--sun);font-size:clamp(40px,6vw,62px)}
+.act:active i{transform:scale(.93)}
+.rows2{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.row{display:flex;gap:clamp(12px,2.4vw,28px);align-items:center;flex-wrap:wrap}
+@media (max-width:640px){.menu{grid-template-columns:1fr}.acts{grid-row:auto;grid-column:1;justify-content:center}#crewPick{justify-content:center}.row{justify-content:center}}
+</style>
+<div id="home" class="layer on">
+  <div class="top">
+    <div>
+      <h1 class="logo">Truck <span>Cards</span><small>A Jack's Games card game</small></h1>
+      <div id="wins"></div>
+    </div>
+  </div>
+  <div class="strip menu">
+    <div>
+      <div class="lbl" style="margin-bottom:8px">How many friends play?</div>
+      <div id="crewPick"></div>
+    </div>
+    <div class="acts">
+      <button class="act" id="goFish"><i>🐟</i>Go Fish</button>
+      <button class="act" id="goMem"><i>🧠</i>Memory</button>
+    </div>
+    <div class="rows2"><span class="lbl">Skill</span><div class="row" id="levels"></div><span class="lbl">Memory cards</span><div class="row" id="sizes"></div></div>
+  </div>
+</div>
+
+<style>
+#fish{flex-direction:column}
+#crew{display:flex;justify-content:center;align-items:flex-start;gap:clamp(20px,8vw,120px);padding:max(clamp(24px,5vh,50px),env(safe-area-inset-top)) 120px 0}
+#mid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);padding:0 clamp(12px,3vw,40px)}
+#pile{--cw:clamp(60px,13.5vh,128px);display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--display);font-size:clamp(18px,3vh,26px);text-shadow:var(--sh)}
+#pile .card{box-shadow:calc(var(--cw)*.04) calc(var(--cw)*.04) 0 #dfe6ee,calc(var(--cw)*.08) calc(var(--cw)*.08) 0 #c3ccd8,0 calc(var(--cw)*.14) calc(var(--cw)*.14) rgba(0,0,0,.35)}
+#pile.empty .card{opacity:.25;box-shadow:none}
+#pile.tap{cursor:pointer}
+#pile.tap .card{animation:pulse .7s infinite}
+#stage{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,30px);--cw:clamp(70px,17vh,160px);--aw:clamp(48px,10vh,96px);min-height:calc(clamp(70px,17vh,160px)*1.34)}
+#stage .card,#stage .av{animation:drop .25s}
+#stage .two{display:flex}
+#stage .two .card:first-child{transform:rotate(-8deg)}
+#stage .two .card:last-child{transform:rotate(8deg);margin-left:calc(var(--cw)*-.45)}
+#me{display:flex;align-items:flex-end;gap:clamp(8px,2vw,26px);padding:0 max(clamp(10px,2vw,26px),env(safe-area-inset-right)) max(clamp(10px,2vh,20px),env(safe-area-inset-bottom)) max(clamp(10px,2vw,26px),env(safe-area-inset-left))}
+#mine{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(4px,1vh,10px)}
+#hand{display:flex;justify-content:center;align-items:flex-end;--cw:min(clamp(84px,21.5vh,190px),19vw);height:calc(var(--cw)*1.5);padding-bottom:4px}
+#myWon .won{--cw:clamp(30px,7vh,58px);justify-content:center}
+#hand .card{margin-left:var(--ov,10px);transition:transform .18s,filter .18s;cursor:pointer}
+#hand .card:first-child{margin-left:0}
+#hand .card.sel{transform:translateY(-12%) scale(1.06);box-shadow:0 0 0 calc(var(--cw)*.045) var(--sun),0 14px 22px rgba(0,0,0,.4);z-index:2}
+#hand .card.dim{filter:brightness(.55) saturate(.7);cursor:default}
+#hand .card.idle{cursor:default}
+#hand .card.give{animation:wig .5s infinite;box-shadow:0 0 0 calc(var(--cw)*.045) #fff,0 14px 22px rgba(0,0,0,.4);z-index:2}
+#hand .none{font-family:var(--display);font-size:clamp(18px,3vh,26px);opacity:.85;text-shadow:var(--sh);align-self:center}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+#fx .card{position:absolute;left:0;top:0}
+</style>
+<div id="fish" class="layer">
+  <div id="crew"></div>
+  <div id="mid">
+    <div id="pile"></div>
+    <div id="stage"></div>
+  </div>
+  <div id="me"><div id="meSlot"></div><div id="mine"><div id="hand"></div><div id="myWon"></div></div></div>
+</div>
+
+<style>
+#mem{flex-direction:column}
+#mplayers{display:flex;justify-content:center;align-items:flex-start;gap:clamp(18px,6vw,90px);padding:max(clamp(26px,5.5vh,54px),env(safe-area-inset-top)) 70px 0}
+#mplayers .pl{--aw:clamp(48px,9.5vh,90px)}
+#msay{height:clamp(34px,7vh,66px);display:grid;place-items:center;margin-top:clamp(4px,1vh,10px)}
+#msay .say{font-size:clamp(22px,4.6vh,46px)}
+#grid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px clamp(10px,2vw,26px) max(clamp(10px,2vh,20px),env(safe-area-inset-bottom))}
+#cells{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--gap)}
+.mc{width:var(--cw);aspect-ratio:3/4;perspective:900px;transition:transform .45s,opacity .45s}
+.mc .in{position:relative;width:100%;height:100%;transition:transform .42s;transform-style:preserve-3d}
+.mc.up .in{transform:rotateY(180deg)}
+.mc .card{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.mc .face{transform:rotateY(180deg)}
+.mc.hit .face{box-shadow:0 0 0 calc(var(--cw)*.05) var(--sun),0 10px 20px rgba(0,0,0,.4)}
+.mc.gone{opacity:0;transform:scale(.5);pointer-events:none}
+</style>
+<div id="mem" class="layer">
+  <div id="mplayers"></div>
+  <div id="msay"></div>
+  <div id="grid"><div id="cells"></div></div>
+</div>
+
+<style>
+#end{flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,26px);background:rgba(10,24,44,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:30;padding:20px;text-align:center}
+#end h2{font-family:var(--display);font-weight:400;font-size:clamp(46px,11vh,110px);margin:0;line-height:1;text-shadow:0 5px 0 rgba(0,0,0,.3)}
+#end p{margin:0;font-size:clamp(17px,3vh,26px)}
+#podium{display:flex;gap:clamp(18px,5vw,70px);align-items:flex-end}
+#podium .pl{--aw:clamp(60px,13vh,116px)}
+#podium .pl.win{--aw:clamp(86px,19vh,170px)}
+#end .acts{display:flex}
+#end .act.alt i{background:rgba(255,255,255,.25)}
+.conf{position:absolute;top:-30px;width:14px;height:20px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+</style>
+<div id="end" class="layer">
+  <h2 id="endT"></h2>
+  <p id="endS"></p>
+  <div id="podium"></div>
+  <div class="acts">
+    <button class="act" id="again"><i>▶</i>Play again</button>
+    <button class="act alt" id="endHome"><i>⌂</i>Home</button>
+  </div>
+</div>
+
+<div id="fx"></div>
+<button class="rnd topbtn" id="homeBtn" aria-label="Home" hidden>⌂</button>
+<button class="rnd topbtn" id="snd" aria-label="Sound on or off">🔊</button>
+<button class="rnd topbtn" id="wonBtn" aria-label="Show or hide the pairs already won" hidden>★</button>
+
+<script>
+'use strict';
+const TRUCKS=[['excavator','Excavator'],['bulldozer','Bulldozer'],['dumptruck','Dump Truck'],['mixer','Cement Mixer'],['crane','Crane'],
+  ['loader','Loader'],['roller','Roller'],['forklift','Forklift'],['grader','Grader'],['skidsteer','Skid Steer']].map(([id,name])=>({id,name}));
+// The crew are only faces and names. Jack picks how many play, then one skill level that all of them share:
+// 0 guesses at random, 1 remembers some things, 2 remembers nearly everything.
+const CREW=[{id:'puppy',name:'Scoop'},{id:'beaver',name:'Benny'},{id:'turtle',name:'Tank'}];
+const LEVELS=['Easy','Medium','Expert'];
+const $=s=>document.querySelector(s);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let FAST=false;                                    // tests run without waiting
+const sleep=ms=>FAST?Promise.resolve():new Promise(r=>setTimeout(r,ms*(window.__speed||1)));
+const an=n=>/^[AEIOU]/.test(n)?'an':'a';
+
+/* ---------- saved choices ---------- */
+let save={n:2,level:0,size:12,snd:true,won:true,wins:{fish:0,mem:0}};
+try{const s=JSON.parse(localStorage.getItem('truck-cards')||'null');if(s)save=Object.assign(save,s)}catch(e){}
+if(![1,2,3].includes(save.n))save.n=2;if(![0,1,2].includes(save.level))save.level=0;
+const keep=()=>{try{localStorage.setItem('truck-cards',JSON.stringify(save))}catch(e){}};
+
+/* ---------- sound: a few short tones, no voice ---------- */
+let ac=null;
+function tone(f,t0,d,type='sine',v=.16){if(!save.snd||FAST)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sfx={tap:()=>tone(520,0,.07,'triangle',.1),flip:()=>tone(340,0,.06,'triangle',.1),ask:()=>{tone(440,0,.1,'triangle',.1);tone(587,.1,.14,'triangle',.1)},
+  pair:()=>{tone(659,0,.12);tone(784,.1,.12);tone(1047,.2,.25)},fish:()=>{tone(392,0,.14,'triangle');tone(262,.13,.3,'triangle')},no:()=>tone(220,0,.2,'triangle',.1),
+  win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.3)),lose:()=>{tone(392,0,.25,'triangle');tone(330,.22,.25,'triangle');tone(262,.44,.5,'triangle')}};
+
+/* ---------- pictures ---------- */
+const cardHTML=(t,cls='')=>`<div class="card ${cls}" data-t="${t}"><i style="background-image:url(art/${TRUCKS[t].id}.webp)"></i><b>${TRUCKS[t].name}</b></div>`;
+const backHTML=(cls='')=>`<div class="card back ${cls}"><i style="background-image:url(art/back.webp)"></i></div>`;
+const avHTML=id=>`<div class="av" style="background-image:url(art/${id}.webp)"></div>`;
+function setBg(n){const b=$('#bg');b.style.backgroundImage=`url(art/${n}.webp)`;b.dataset.n=n;fitBg()}
+// On the home screen the painting stops part-way down the menu strip, so the trucks are not hidden behind it.
+function fitBg(){const b=$('#bg'),m=$('#home .menu');b.style.bottom=b.dataset.n==='home'&&m.offsetHeight?Math.round(m.offsetHeight*.62)+'px':'0';b.style.backgroundPosition=b.dataset.n==='home'?'center bottom':'center'}
+function show(id){document.querySelectorAll('.layer').forEach(l=>l.classList.toggle('on',l.id===id));$('#homeBtn').hidden=$('#wonBtn').hidden=id==='home'}
+const makePlayers=()=>[{id:'jack',name:'Jack',ai:null},...CREW.slice(0,save.n).map(c=>({id:c.id,name:c.name,ai:save.level}))];
+
+/* =====================================================================
+   GO FISH: the rules and the computer players' thinking (no screen code)
+   Forty cards, four of each truck. Two of a kind is a pair and goes down.
+   ===================================================================== */
+const KEEP=[0,.6,.95];      // chance a computer player notices and keeps each thing it sees
+const LOSE=[1,.10,.01];     // chance, at the start of its turn, that it forgets each thing it knew
+const WILD=[1,.25,0];       // chance it just guesses this turn
+function newFish(players){
+  const pile=shuffle(TRUCKS.flatMap((_,i)=>[i,i,i,i]));
+  const g={players:players.map(p=>({...p,hand:[],pairs:0,won:[],has:{},not:{}})),pile,turn:0,laid:TRUCKS.map(()=>0)};
+  // Seven cards each, five when four play. Nobody is dealt two of the same truck, so every hand starts full.
+  const deal=players.length<=3?7:5;
+  for(let r=0;r<deal;r++)g.players.forEach(p=>{let k=pile.length-1;while(k>=0&&p.hand.includes(pile[k]))k--;p.hand.push(k<0?pile.pop():pile.splice(k,1)[0])});
+  g.players.forEach(p=>settle(g,p));
+  return g;
+}
+// Put down any two of a kind. Returns the trucks that made pairs.
+function settle(g,p){const made=[];for(;;){const t=p.hand.find((x,i)=>p.hand.indexOf(x)!==i);if(t===undefined)break;
+  p.hand.splice(p.hand.indexOf(t),1);p.hand.splice(p.hand.indexOf(t),1);p.pairs++;p.won.push(t);g.laid[t]+=2;made.push(t)}return made}
+const fishOver=g=>g.laid.every(n=>n===4);
+// Everyone at the table saw this happen. Each computer player keeps it or misses it.
+function saw(g,ev){g.players.forEach((q,qi)=>{if(q.ai==null)return;const k=()=>Math.random()<KEEP[q.ai];
+  if(ev.type==='ask'){const f=ev.from+':'+ev.t,o=ev.to+':'+ev.t;
+    if(ev.got){delete q.has[f];delete q.has[o];if(k())q.not[o]=0;if(k())q.not[f]=0}
+    else{if(ev.from!==qi&&k())q.has[f]=1;if(ev.to!==qi&&k())q.not[o]=0}}
+  else if(ev.type==='draw'){for(const key in q.not)if(key.split(':')[0]==ev.who)q.not[key]++;
+    if(ev.pair!=null)delete q.has[ev.who+':'+ev.pair]}})}
+function forget(q){if(q.ai==null)return;for(const m of [q.has,q.not])for(const key in m)if(Math.random()<LOSE[q.ai])delete m[key]}
+// How likely does player a think it is that player o holds truck t?
+function chance(g,ai,oi,t){const a=g.players[ai],o=g.players[oi],key=oi+':'+t;
+  if(!o.hand.length)return 0;
+  const others=4-g.laid[t]-1;                                   // copies that are not down and not mine
+  const unseen=g.pile.length+g.players.reduce((s,p,i)=>s+(i===ai?0:p.hand.length),0);
+  const prior=unseen?1-Math.pow(1-Math.min(1,o.hand.length/unseen),others):0;
+  if(a.has[key])return .97;
+  if(key in a.not)return Math.min(prior,.1*a.not[key]);
+  return prior}
+function aiAsk(g,ai){const a=g.players[ai];const targets=g.players.map((p,i)=>i).filter(i=>i!==ai&&g.players[i].hand.length);
+  if(Math.random()<WILD[a.ai])return{to:rnd(targets),t:rnd(a.hand)};
+  let best=null;for(const t of a.hand)for(const to of targets){const s=chance(g,ai,to,t)+Math.random()*(a.ai===1?.12:.01);if(!best||s>best.s)best={to,t,s}}
+  return{to:best.to,t:best.t}}
+// One player asks another. Moves the card if it is there.
+function doAsk(g,from,to,t){const p=g.players[from],o=g.players[to],got=o.hand.includes(t);
+  if(got){o.hand.splice(o.hand.indexOf(t),1);p.hand.push(t)}
+  saw(g,{type:'ask',from,to,t,got});return got}
+// Take the top card of the pile. Returns the card and any pair it made.
+function doDraw(g,who){const p=g.players[who],c=g.pile.pop();p.hand.push(c);const made=settle(g,p);saw(g,{type:'draw',who,pair:made.length?made[0]:null});return{c,made}}
+
+/* ---------- Go Fish on screen ---------- */
+let G=null,run=0,ui={};
+const plEl=i=>$('#pl'+i+' .av');
+function plHTML(p,i,o={}){return `<div class="pl${o.turn?' turn':''}${o.pick?' pick':''}${o.win?' win':''}" id="${o.pre||'pl'}${i}" data-i="${i}">${avHTML(p.id)}<div class="nm">${p.name}</div>
+  <div class="st">${o.cards!=null?`<span title="cards">${backHTML('mini')}${o.cards}</span>`:''}<span title="pairs"><em id="${o.pre||'pl'}s${i}">★</em>${p.pairs}</span></div>${o.won?wonHTML(p.won,6):''}</div>`}
+// The pairs a player has won, as a row of small face-up cards, oldest first. Past `fit` cards they overlap to stay on one line.
+function wonHTML(w,fit){const n=w.length,k=n>fit?(n-fit)/(n-1):0;
+  return `<div class="won" aria-label="pairs won">${w.map((t,j)=>`<div class="card" title="${TRUCKS[t].name}" style="${j?`margin-left:${k?`calc(var(--cw)*${-k.toFixed(3)})`:'4px'}`:''}"><i style="background-image:url(art/${TRUCKS[t].id}.webp)"></i></div>`).join('')}</div>`}
+function drawFish(){
+  const g=G,pk=ui.pick;
+  $('#crew').innerHTML=g.players.map((p,i)=>i?plHTML(p,i,{won:1,turn:g.turn===i,cards:p.hand.length,pick:!!(pk&&pk.t!=null&&pk.targets.includes(i))}):'').join('');
+  $('#meSlot').innerHTML=plHTML(g.players[0],0,{turn:g.turn===0});$('#myWon').innerHTML=wonHTML(g.players[0].won,Math.max(4,Math.floor($('#myWon').clientWidth/(($('#myWon').firstElementChild?.firstElementChild?.offsetWidth||50)+4))));
+  const pile=$('#pile');pile.className=(g.pile.length?'':'empty')+(ui.tapPile?' tap':'');pile.innerHTML=backHTML()+`<span>${g.pile.length}</span>`;
+  const h=g.players[0].hand.slice().sort((a,b)=>a-b),hand=$('#hand');
+  hand.innerHTML=h.length?h.map(t=>cardHTML(t,ui.give!=null?(ui.give===t?'give':'dim'):pk?(pk.t===t?'sel':''):'idle')).join(''):'<div class="none">No cards</div>';
+  // A big hand gets smaller cards first, so every truck stays in view; cards overlap only after that.
+  hand.style.removeProperty('--cw');const n=h.length,W=hand.clientWidth,base=parseFloat(getComputedStyle(hand.firstElementChild).width)||0;let cw=base;
+  if(n>1&&n*base+(n-1)*10>W){cw=Math.max(base*.6,Math.floor((W-(n-1)*10)/n));hand.style.setProperty('--cw',cw+'px')}
+  hand.style.height=Math.round(base*1.5)+'px';
+  hand.style.setProperty('--ov',(n>1&&n*cw+(n-1)*10>W?Math.floor((W-n*cw)/(n-1)):10)+'px');
+}
+function stage(o){const s=$('#stage');if(!o){s.innerHTML='';return}
+  s.innerHTML=(o.who!=null?avHTML(G.players[o.who].id):'')+`<div class="say">${o.text}${o.sub?`<small>${o.sub}</small>`:''}</div>`
+   +(o.pair!=null?`<div class="two">${cardHTML(o.pair)}${cardHTML(o.pair)}</div>`:o.card!=null?cardHTML(o.card):'')}
+async function fly(A,B,t){if(FAST||!A||!B)return;const w=Math.max(70,Math.min(innerHeight*.19,150)),h=w*4/3;
+  const d=document.createElement('div');d.innerHTML=t==null?backHTML():cardHTML(t);const c=d.firstChild;c.style.setProperty('--cw',w+'px');$('#fx').append(c);
+  const x0=A.left+A.width/2-w/2,y0=A.top+A.height/2-h/2,x1=B.left+B.width/2-w/2,y1=B.top+B.height/2-h/2;
+  try{await c.animate([{transform:`translate(${x0}px,${y0}px) scale(.55)`},{transform:`translate(${(x0+x1)/2}px,${(y0+y1)/2-30}px) scale(1.05)`,offset:.5},
+    {transform:`translate(${x1}px,${y1}px) scale(.55)`}],{duration:620*(window.__speed||1),easing:'ease-in-out'}).finished}catch(e){}c.remove()}
+const seat=i=>{const e=i===0?$('#hand'):plEl(i);return e?e.getBoundingClientRect():null};
+function bump(id){const e=document.getElementById(id);if(e){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
+async function pairFx(i,t){const p=G.players[i];sfx.pair();drawFish();stage({who:i,text:i?`${p.name} made a pair!`:'You made a pair!',pair:t});bump('pls'+i);await sleep(i?1300:1500)}
+
+async function playFish(){
+  const my=++run;FAST=false;ui={};setBg('table');show('fish');G=newFish(makePlayers());G.turn=0;drawFish();
+  const p0=G.players[0];stage({text:'Go Fish!',sub:'Find two of the same truck.'});await sleep(1700);
+  while(!fishOver(G)){
+    if(my!==run)return;const i=G.turn,p=G.players[i];drawFish();
+    if(!p.hand.length){
+      if(!G.pile.length){G.turn=(i+1)%G.players.length;continue}
+      stage({who:i,text:i?`${p.name} has no cards.`:'You have no cards.',sub:i?'':'Take one from the pile!'});await takeCard(i,null,my);if(my!==run)return;
+    }
+    const again=await turn(i,my);if(my!==run)return;
+    if(!again)G.turn=(i+1)%G.players.length;
+  }
+  drawFish();await sleep(600);if(my===run)finish('fish',G.players);
+}
+// Returns true if the same player goes again.
+async function turn(i,my){
+  const g=G,p=g.players[i],targets=g.players.map((q,k)=>k).filter(k=>k!==i&&g.players[k].hand.length);
+  if(!targets.length){if(!g.pile.length)return false;stage({who:i,text:'Go Fish!'});await takeCard(i,null,my);return false}
+  let ask;
+  if(p.ai==null)ask=await humanAsk(targets);
+  else{forget(p);stage({who:i,text:`${p.name}'s turn`});await sleep(900);ask=aiAsk(g,i)}
+  if(my!==run)return false;
+  const o=g.players[ask.to],t=ask.t,T=TRUCKS[t].name;
+  sfx.ask();stage({who:i,text:`${o.name}, do you have<br>${an(T)} ${T}?`,card:t});await sleep(p.ai==null?1300:1900);if(my!==run)return false;
+  if(o.hand.includes(t)){
+    if(o.ai==null){ui.give=t;stage({who:i,text:`Yes! Tap your ${T}`,sub:`to give it to ${p.name}.`});drawFish();await new Promise(r=>ui.onGive=r);ui.give=null;if(my!==run)return false}
+    else{stage({who:ask.to,text:'Yes! Here you go.',card:t});await sleep(900)}
+    doAsk(g,i,ask.to,t);const from=seat(ask.to),made=settle(g,p);drawFish();await fly(from,seat(i),t);if(my!==run)return false;
+    if(made.length)await pairFx(i,t);
+    return true;
+  }
+  doAsk(g,i,ask.to,t);sfx.fish();stage({who:ask.to,text:'Go Fish!',sub:`No ${T} here.`});await sleep(1200);if(my!==run)return false;
+  if(!g.pile.length){stage({text:'The pile is empty.'});await sleep(900);return false}
+  const c=await takeCard(i,t,my);if(my!==run)return false;
+  if(c===t){stage({who:i,text:i?`${p.name} fished the ${T}!`:`You fished the ${T}!`,sub:'Go again!'});await sleep(1300);return true}
+  return false;
+}
+// Take a card from the pile. Jack taps the pile himself.
+async function takeCard(i,wish,my){
+  const g=G,p=g.players[i];
+  if(p.ai==null){ui.tapPile=true;if(wish!=null)stage({text:'Go Fish!',sub:'Tap the pile.'});drawFish();await new Promise(r=>ui.onPile=r);ui.tapPile=false;if(my!==run)return null}
+  else await sleep(500);
+  sfx.flip();const pileEl=$('#pile .card').getBoundingClientRect(),{c,made}=doDraw(g,i);
+  if(p.ai==null){$('#pile span').textContent=g.pile.length;await fly(pileEl,seat(i),c);drawFish();if(!made.length){stage({text:`You got ${an(TRUCKS[c].name)} ${TRUCKS[c].name}.`,card:c});await sleep(1300)}}
+  else{await fly(pileEl,seat(i),null);drawFish()}
+  if(my!==run)return null;
+  if(made.length)await pairFx(i,made[0]);
+  return c;
+}
+function humanAsk(targets){return new Promise(res=>{
+  ui.pick={t:null,targets,res:a=>{ui.pick=null;res(a)}};stage({text:'Your turn!',sub:'Pick a truck to ask for.'});drawFish()})}
+$('#hand').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const t=+c.dataset.t;
+  if(ui.give!=null){if(t===ui.give&&ui.onGive){sfx.tap();const f=ui.onGive;ui.onGive=null;f()}return}
+  const pk=ui.pick;if(!pk)return;sfx.tap();pk.t=t;
+  if(pk.targets.length===1){pk.res({to:pk.targets[0],t});return}
+  stage({text:`${TRUCKS[t].name}!`,sub:'Now tap a friend to ask.',card:t});drawFish()});
+$('#crew').addEventListener('click',e=>{const el=e.target.closest('.pl');const pk=ui.pick;if(!el||!pk||pk.t==null)return;const i=+el.dataset.i;if(pk.targets.includes(i)){sfx.tap();pk.res({to:i,t:pk.t})}});
+$('#pile').addEventListener('click',()=>{if(ui.tapPile&&ui.onPile){const f=ui.onPile;ui.onPile=null;f()}});
+
+/* =====================================================================
+   MEMORY: all cards face down, turn over two, keep them if they match.
+   ===================================================================== */
+const MKEEP=[0,.45,.8];    // chance a computer player remembers a card it saw turned over
+const MLOSE=[1,.15,.04];    // chance per turn that it forgets a card it remembered
+const MWILD=[1,.25,0];       // chance it turns over two cards at random this turn
+function newMem(players,n){const order=shuffle(TRUCKS.map((_,i)=>i)),list=[];for(let k=0;k<n/2;k++)list.push(order[k%10],order[k%10]);
+  return{cards:shuffle(list).map(t=>({t,up:false,gone:false})),players:players.map(p=>({...p,pairs:0,won:[],mem:new Map()})),turn:0,left:n}}
+function memSaw(m,i){m.players.forEach(q=>{if(q.ai!=null&&Math.random()<MKEEP[q.ai])q.mem.set(i,m.cards[i].t)})}
+function memForget(q){for(const k of [...q.mem.keys()])if(Math.random()<MLOSE[q.ai])q.mem.delete(k)}
+// Which card does this computer player turn over? first is its first card this go, or null.
+function memPick(m,q,first){
+  const open=m.cards.map((c,i)=>i).filter(i=>!m.cards[i].gone&&!m.cards[i].up);
+  if(q.wild)return rnd(open);
+  for(const k of [...q.mem.keys()])if(m.cards[k].gone)q.mem.delete(k);
+  const fresh=open.filter(i=>!q.mem.has(i));
+  if(first==null){const seen={};for(const i of open){if(!q.mem.has(i))continue;const t=q.mem.get(i);if(t in seen){q.plan=seen[t];return i}seen[t]=i}
+    q.plan=null;return rnd(fresh.length?fresh:open)}
+  if(q.plan!=null&&open.includes(q.plan))return q.plan;
+  const t=m.cards[first].t,hit=open.find(i=>q.mem.get(i)===t);
+  return hit!=null?hit:rnd(fresh.length?fresh:open)}
+
+/* ---------- Memory on screen ---------- */
+let M=null,mui={};
+function drawMemPlayers(){$('#mplayers').innerHTML=M.players.map((p,i)=>plHTML(p,i,{won:1,turn:M.turn===i,pre:'mp'})).join('')}
+function msay(text){$('#msay').innerHTML=`<div class="say">${text}</div>`}
+function layMem(){const g=$('#grid'),n=M.cards.length,cs=getComputedStyle(g),W=g.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=g.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const gap=Math.max(6,Math.min(14,W*.012));let best={w:0,c:1};
+  for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=Math.min((W-gap*(c-1))/c,((H-gap*(r-1))/r)*.75);if(w>best.w)best={w,c}}
+  const w=Math.floor(best.w),cells=$('#cells');cells.style.setProperty('--cw',w+'px');cells.style.setProperty('--gap',gap+'px');cells.style.width=(best.c*w+(best.c-1)*gap+1)+'px'}
+async function playMem(){
+  const my=++run;FAST=false;mui={};setBg('table');show('mem');M=newMem(makePlayers(),save.size);
+  $('#cells').innerHTML=M.cards.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="Card ${i+1}"><div class="in">${backHTML()}${cardHTML(c.t,'face')}</div></button>`).join('');
+  drawMemPlayers();msay('Find two of the same truck!');layMem();await sleep(1500);
+  const el=i=>$('#cells').children[i];
+  while(M.left>0){
+    if(my!==run)return;const pi=M.turn,p=M.players[pi],human=p.ai==null;drawMemPlayers();msay(human?'Your turn! Tap a card.':`${p.name}'s turn`);
+    if(!human){memForget(p);p.wild=Math.random()<MWILD[p.ai];p.plan=null;await sleep(900)}
+    const flip=async first=>{const i=human?await new Promise(r=>mui.on=r):memPick(M,p,first);if(my!==run)return null;M.cards[i].up=true;el(i).classList.add('up');sfx.flip();memSaw(M,i);return i};
+    const a=await flip(null);if(a==null)return;if(human)msay('Now tap one more.');else await sleep(850);
+    const b=await flip(a);if(b==null)return;mui.on=null;await sleep(900);if(my!==run)return;
+    if(M.cards[a].t===M.cards[b].t){
+      sfx.pair();msay(human?'A match! Go again!':`${p.name} found a match!`);el(a).classList.add('hit');el(b).classList.add('hit');p.pairs++;p.won.push(M.cards[a].t);M.left-=2;drawMemPlayers();bump('mps'+pi);await sleep(1000);
+      for(const i of [a,b]){M.cards[i].gone=true;M.cards[i].up=false;el(i).classList.add('gone')}await sleep(350);
+    }else{
+      sfx.no();msay('Not a match.');await sleep(human?1100:900);for(const i of [a,b]){M.cards[i].up=false;el(i).classList.remove('up')}
+      M.turn=(pi+1)%M.players.length;await sleep(450);
+    }
+  }
+  if(my===run)finish('mem',M.players);
+}
+$('#cells').addEventListener('click',e=>{const b=e.target.closest('.mc');if(!b||!mui.on||!M)return;const i=+b.dataset.i,c=M.cards[i];if(c.up||c.gone)return;const f=mui.on;mui.on=null;f(i);
+});
+addEventListener('resize',()=>{fitBg();if($('#mem').classList.contains('on')&&M)layMem();if($('#fish').classList.contains('on')&&G)drawFish()});
+
+/* ---------- the end of a game ---------- */
+let lastGame='fish';
+function finish(kind,players){
+  lastGame=kind;const top=Math.max(...players.map(p=>p.pairs)),winners=players.filter(p=>p.pairs===top),jack=winners.includes(players[0]);
+  const solo=winners.length===1;
+  $('#endT').textContent=jack&&solo?'You win!':jack?"It's a tie!":solo?`${winners[0].name} wins!`:`${winners.map(p=>p.name).join(' and ')} tie!`;
+  $('#endS').textContent=jack&&solo?`${top} pairs. Great job, Jack!`:jack?`You both got ${top} pairs.`:`You got ${players[0].pairs} pairs. Good game! Try again?`;
+  $('#podium').innerHTML=players.map((p,i)=>plHTML(p,i,{pre:'e',win:p.pairs===top})).join('');
+  if(jack&&solo){save.wins[kind]=(save.wins[kind]||0)+1;keep();sfx.win();confetti()}else if(jack)sfx.pair();else sfx.lose();
+  $('#end').classList.add('on');
+}
+function confetti(){const fx=$('#fx'),cols=['#ffc93c','#5cc4ff','#ff7a1a','#fff','#b58cff'];for(let i=0;i<70;i++){const c=document.createElement('div');c.className='conf';
+  c.style.cssText=`left:${Math.random()*100}vw;background:${rnd(cols)};border-radius:${Math.random()<.4?'50%':'3px'};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s`;
+  fx.append(c);setTimeout(()=>c.remove(),6000)}}
+
+/* ---------- home ---------- */
+function drawHome(){
+  $('#crewPick').innerHTML=CREW.map((c,i)=>`<button data-i="${i}" aria-pressed="${i<save.n}" aria-label="${i+1} ${i?'friends':'friend'}">${avHTML(c.id)}${c.name}</button>`).join('');
+  $('#levels').innerHTML=LEVELS.map((l,i)=>`<button class="opt" data-l="${i}" aria-pressed="${save.level===i}">${l}</button>`).join('');
+  $('#sizes').innerHTML=[12,20,30].map(n=>`<button class="opt" data-n="${n}" aria-pressed="${save.size===n}">${n}</button>`).join('');
+  const w=(save.wins.fish||0)+(save.wins.mem||0);$('#wins').textContent=w?`🏆 ${w} ${w===1?'win':'wins'}`:'';
+}
+function goHome(){run++;ui={};mui={};G=M=null;$('#fx').innerHTML='';drawHome();show('home');setBg('home')}
+$('#crewPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;sfx.tap();
+  save.n=i+1;keep();drawHome()});
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.level=+b.dataset.l;sfx.tap();keep();drawHome()});
+$('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.size=+b.dataset.n;sfx.tap();keep();drawHome()});
+$('#goFish').onclick=()=>{sfx.tap();playFish()};
+$('#goMem').onclick=()=>{sfx.tap();playMem()};
+$('#again').onclick=()=>{sfx.tap();$('#end').classList.remove('on');lastGame==='fish'?playFish():playMem()};
+$('#endHome').onclick=$('#homeBtn').onclick=()=>{sfx.tap();goHome()};
+const sndBtn=$('#snd');const sndDraw=()=>sndBtn.textContent=save.snd?'🔊':'🔇';sndBtn.onclick=()=>{save.snd=!save.snd;keep();sndDraw();sfx.tap()};sndDraw();
+const wonBtn=$('#wonBtn');const wonDraw=()=>{document.body.classList.toggle('nowon',!save.won);wonBtn.setAttribute('aria-pressed',save.won)};
+wonBtn.onclick=()=>{save.won=!save.won;keep();wonDraw();sfx.tap();if($('#mem').classList.contains('on')&&M)layMem();if($('#fish').classList.contains('on')&&G)drawFish()};wonDraw();
+// load the pictures ahead of time so cards never pop in blank
+[...TRUCKS.map(t=>t.id),'back','table','home','jack',...CREW.map(c=>c.id)].forEach(n=>{new Image().src=`art/${n}.webp`});
+goHome();
+
+/* ---------- for testing only: computer players against each other, no screen ---------- */
+window.__simFish=(levels,n)=>{const wins=levels.map(()=>0);let turns=0;for(let k=0;k<n;k++){const g=newFish(levels.map((l,i)=>({id:'p'+i,name:'P'+i,ai:l})));g.turn=k%levels.length;let guard=0;
+  while(!fishOver(g)&&guard++<5000){const i=g.turn,p=g.players[i];turns++;let again=false;
+    if(!p.hand.length&&g.pile.length)doDraw(g,i);
+    if(p.hand.length){const targets=g.players.filter((q,j)=>j!==i&&q.hand.length);
+      if(!targets.length){if(g.pile.length)doDraw(g,i)}
+      else{forget(p);const a=aiAsk(g,i);if(doAsk(g,i,a.to,a.t)){settle(g,p);again=true}else if(g.pile.length){again=doDraw(g,i).c===a.t}}}
+    if(!again)g.turn=(i+1)%levels.length}
+  if(!fishOver(g))return'stuck';const top=Math.max(...g.players.map(p=>p.pairs));g.players.forEach((p,i)=>{if(p.pairs===top)wins[i]+=1/g.players.filter(q=>q.pairs===top).length})}
+  return{wins,turns:turns/n}};
+window.__simMem=(levels,size,n)=>{const wins=levels.map(()=>0);for(let k=0;k<n;k++){const m=newMem(levels.map((l,i)=>({id:'p'+i,name:'P'+i,ai:l})),size);m.turn=k%levels.length;let guard=0;
+  while(m.left>0&&guard++<20000){const p=m.players[m.turn];memForget(p);p.wild=Math.random()<MWILD[p.ai];p.plan=null;
+    const a=memPick(m,p,null);m.cards[a].up=true;memSaw(m,a);const b=memPick(m,p,a);m.cards[b].up=true;memSaw(m,b);
+    if(m.cards[a].t===m.cards[b].t){m.cards[a].gone=m.cards[b].gone=true;p.pairs++;m.left-=2}else m.turn=(m.turn+1)%levels.length;m.cards[a].up=m.cards[b].up=false}
+  if(m.left>0)return'stuck';const top=Math.max(...m.players.map(p=>p.pairs));m.players.forEach((p,i)=>{if(p.pairs===top)wins[i]+=1/m.players.filter(q=>q.pairs===top).length})}
+  return wins};
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
